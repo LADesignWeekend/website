@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jobs — Los Angeles Design Week/End</title>
+<style>
+  @font-face{font-family:"Biro Script";font-weight:400;font-display:block;src:url("../fonts/biro.woff2") format("woff2")}
+  @font-face{font-family:"NHG Display Bold";font-weight:700;font-display:swap;
+    src:url("../fonts/NHaasGroteskDSPro-75Bd.woff2") format("woff2"),local("NeueHaasGroteskDisp Pro Bd"),local("NHaasGroteskDSPro-75Bd"),local("Neue Haas Grotesk Display Pro Bold")}
+  :root{
+    --display:"NHG Display Bold","Neue Haas Grotesk Display Pro","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --text:"Neue Haas Grotesk Display Pro","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --ink:#141414;           /* ballpoint / biro black */
+    --rule:#000;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--paper:#C9ECFB}
+  html{background:var(--paper)}
+  body{font-family:var(--text);color:#000;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+
+  /* ---------- skip link (keyboard only) ---------- */
+  .skip{position:absolute;left:12px;top:12px;z-index:20;background:#000;color:#fff;padding:10px 14px;font-size:13px;
+    letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transform:translateY(-200%)}
+  .skip:focus{transform:none}
+  :focus-visible{outline:3px solid #000;outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- side links: same spot as the homepage ---------- */
+  .side{position:fixed;z-index:5;color:#000;text-decoration:none;white-space:nowrap;writing-mode:vertical-rl;
+    font-family:var(--text);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:0 6px}
+  .side::after{content:"";position:absolute;inset:-10px -8px}
+  .side:hover{text-decoration:underline;text-underline-offset:3px}
+  .side.l{left:14px;transform:translateY(-50%) rotate(180deg)}
+  .side.r{right:14px;transform:translateY(-50%)}
+
+  /* ---------- header: half-size logo, nav flanking ---------- */
+  /* one graphic bar: heavy rule on top, hairline below, logo in the middle */
+  header{margin:22px 56px 0;padding:16px 0;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:0}
+  .logo{display:block;width:min(26vw,380px)}
+  .logo img{display:block;width:100%;height:auto}
+  nav ul{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,2vw,28px)}
+  /* both sides spaced evenly: sun → logo on the left, logo → edge on the right */
+  nav.left ul::after{content:"";width:0}
+  nav.right ul::before{content:"";width:0}
+  nav.right ul::after{content:"";width:30px}    /* a sun-sized space, so the right mirrors the left */
+  nav a{position:relative;display:inline-block;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;text-decoration:none;padding:6px 2px}
+  nav a::after{content:"";position:absolute;inset:-10px -8px}
+  nav a:hover{text-decoration:underline;text-underline-offset:3px}
+  nav a[aria-current="page"]:hover{text-decoration:none}
+  .br{display:none}
+  /* ---------- phone bar + circle menu ---------- */
+  .mbar{display:none;grid-template-columns:44px 1fr 44px;align-items:center;margin:18px 40px 0;gap:8px}
+  .mbar .sun{width:24px}
+  .mbar .logo{justify-self:center;width:min(56vw,250px)}
+  .burger{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;justify-self:end}
+  .burger svg{width:26px;height:14px;overflow:visible}
+  .burger path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .menu{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(201,236,251,.88);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease}
+  .menu.on{opacity:1}
+  .menu[hidden]{display:none}
+  .disc{position:relative;width:min(84vw,360px);aspect-ratio:1;border-radius:50%;background:var(--paper);display:grid;place-items:center;
+    transform:scale(.92);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .menu.on .disc{transform:none}
+  .disc > svg.ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);overflow:visible;pointer-events:none}
+  .disc svg path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+  .disc ul{list-style:none;text-align:center;position:relative;margin:0}
+  .disc li{margin:2px 0}
+  .disc a{position:relative;display:inline-block;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.06em;
+    text-transform:uppercase;text-decoration:none;padding:5px 10px}
+  .disc .x{all:unset;cursor:pointer;position:absolute;right:17%;top:17%;width:36px;height:36px;display:grid;place-items:center}
+  .disc .x svg{width:16px;height:16px}
+  .disc .x path{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .sun{display:block;width:30px;height:auto;transition:transform .6s ease}
+  .sun-link:hover .sun{transform:rotate(40deg)}
+  /* hand-drawn circle around the current page */
+  .ink{position:absolute;pointer-events:none;overflow:visible}
+  .ink path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- page body ---------- */
+  main{max-width:1180px;margin:0 auto;padding:86px 64px 120px}
+  .kicker{font-family:"Biro Script","Bradley Hand",cursive;font-size:25px;line-height:1;color:var(--ink);transform:rotate(-2deg);transform-origin:left bottom;display:inline-block;margin-bottom:-4px}
+  .head{width:fit-content;margin:0 auto 26px}
+  .head .kicker{display:block;width:0;white-space:nowrap;overflow:visible}   /* doesn't widen the block, so JOBS stays centered */
+  .head h1{font-family:var(--display);font-weight:700;font-size:clamp(64px,14vw,150px);line-height:.86;letter-spacing:-.01em;text-transform:uppercase;margin-top:10px;white-space:nowrap}
+
+  /* newspaper strip: double rule above, single below */
+  .strip{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-top:3px double #000;border-bottom:1px solid #000;
+    padding:8px 0;margin-bottom:22px;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .strip b{font-family:var(--display);font-weight:700}
+
+  .tools{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:28px}
+  .filters{display:flex;gap:22px;list-style:none}
+  .filters button{position:relative;background:none;border:0;cursor:pointer;font-family:var(--display);font-weight:700;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;color:#000;padding:10px 8px;min-height:40px}
+  .filters button svg{position:absolute;left:-8px;top:-2px;pointer-events:none;overflow:visible}
+  .place{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#000;
+    text-decoration:none;border:1.5px solid #000;padding:11px 14px;min-height:40px;display:inline-flex;align-items:center}
+  .place:hover{background:#000;color:#fff}
+
+  /* the classifieds: narrow newspaper columns with hairline rules */
+  .ads{columns:3 260px;column-gap:34px;column-rule:1px solid #000;list-style:none}
+  .ad{position:relative;break-inside:avoid;padding:16px 0 18px;border-bottom:1px solid #000;margin:0}
+  .ad.boxed{border:2px solid #000;padding:14px 14px 16px;margin:14px 0}
+  .ad.boxed + .ad{border-top:0}
+  .tag{display:inline-block;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    padding:4px 8px 3px;margin-bottom:9px}
+  .tag.hiring{background:#EC5A2E;color:#000}
+  .tag.forhire{border:2px solid #EC5A2E;color:#000;padding:2px 6px 1px}
+  .ad h2{font-family:var(--display);font-weight:700;font-size:22px;line-height:1;text-transform:uppercase;letter-spacing:-.005em;margin-bottom:8px}
+  .ad .role{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .ad p{font-size:14.5px;line-height:1.38;hyphens:auto;-webkit-hyphens:auto;text-align:justify;text-wrap:pretty}
+  .ad .contact{margin-top:10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .ad .contact a{color:#000;text-underline-offset:3px;text-transform:none;letter-spacing:.01em;font-size:14px;word-break:break-word}
+  .ad .foot{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-top:10px}
+  .ad .foot .contact{margin-top:0}
+  .ad .circle-it{margin-left:auto;background:none;border:0;cursor:pointer;font-size:10.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:#595959;padding:8px 0 4px 8px;min-height:32px}
+  .ad .circle-it:hover{color:#000}
+  .ads-wrap{position:relative}
+  .ink-layer{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  .ink-layer svg{position:absolute;overflow:visible}
+  .empty{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#595959;text-align:center;padding:40px 0}
+  .fine{margin-top:34px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#595959;text-align:center}
+
+  /* ---------- paper fortune teller (all in biro) ---------- */
+  .biro{font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink)}
+  .ft-open{background:none;border:0;cursor:pointer;font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);
+    font-size:21px;line-height:1;padding:4px 6px;margin:-6px 0;transform:rotate(-2deg)}
+  .ft-open:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .ft{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(201,236,251,.94);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:20px}
+  .ft[hidden]{display:none}
+  .ft .box{position:relative;width:min(92vw,440px);display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ft .slip{margin-top:22px}
+  @media (min-width:821px){.ft{place-items:start center;padding-top:6vh}}
+  .ft .say{font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);font-size:34px;line-height:1.05;text-align:center;min-height:36px;transform:rotate(-1.5deg)}
+  .ft .count{font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);font-size:30px;letter-spacing:.06em;min-height:32px;text-align:center}
+  .ft svg.teller{width:min(84vw,380px);height:auto;overflow:visible;touch-action:manipulation}
+  .ft svg.teller.pulse{animation:squeeze .32s ease}
+  @keyframes squeeze{0%{transform:scale(1)}45%{transform:scale(.9) rotate(-2deg)}100%{transform:scale(1)}}
+  .ft .pick{cursor:pointer}
+  .ft .pick:focus{outline:none}
+  .ft .pick:focus-visible .hit{stroke:#000;stroke-width:3;stroke-dasharray:4 4}
+  .ft .hit{fill:transparent}
+  .ft .ink-l{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .ft .hl,.ft text{pointer-events:none}
+  .ft .hl{mix-blend-mode:multiply}
+  .ft text{font-family:"Biro Script","Bradley Hand",cursive;fill:var(--ink)}
+  .ft .slip{position:relative;width:min(84vw,380px);min-height:220px;display:grid;place-items:center;padding:34px 30px;text-align:center;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+  .ft .slip[hidden]{display:none}
+  .ft .slip p{font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);font-size:34px;line-height:1.12;transform:rotate(-1deg)}
+  .ft .slip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .ft .row{display:flex;gap:22px;justify-content:center;margin-top:6px}
+  .ft .row[hidden]{display:none}
+  .ft .row button,.ft .x{background:none;border:0;cursor:pointer;font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);font-size:26px;padding:6px 8px;min-height:44px}
+  .ft .row button:hover{text-decoration:underline;text-underline-offset:4px}
+  .ft .x{position:absolute;top:-8px;right:-6px;width:44px;display:grid;place-items:center}
+  .ft .x svg{width:18px;height:18px}
+  .ft .x path{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;fill:none}
+
+  /* ---------- phones ---------- */
+  @media (max-width:820px){
+    header{display:none}
+    .mbar{display:grid}
+    main{padding:64px 64px 96px}      /* ~¼ inch more room beside CONTACT / INSTAGRAM */
+    .head{margin-bottom:20px}
+    .head .kicker{font-size:21px}
+    .strip{font-size:9.5px;letter-spacing:.06em;gap:6px 12px}
+    .tools{flex-direction:column;align-items:stretch}
+    .filters{justify-content:space-between;gap:6px}
+    .place{justify-content:center}
+    .ads{columns:1}
+    .ad h2{font-size:20px}
+    .ad p{text-align:left;hyphens:manual;-webkit-hyphens:manual}
+  }
+  /* ---------- footer: privacy, conduct, contact ---------- */
+  .sitefoot{text-align:center;padding:26px 56px 30px;font-family:var(--text,"Helvetica Neue",Helvetica,Arial,sans-serif);font-size:11px;letter-spacing:.08em;text-transform:uppercase;flex:none}
+  .sitefoot ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin:0;padding:0}
+  .sitefoot li+li::before{content:"·";margin:0 10px;opacity:.7}
+  .sitefoot a{color:inherit;text-decoration:none}
+  .sitefoot a:hover,.sitefoot a[aria-current="page"]{text-decoration:underline;text-underline-offset:3px}
+  .soon{font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);font-size:clamp(64px,11vw,150px);line-height:1;
+    text-align:center;margin:72px 0 96px;transform:rotate(-3deg)}
+  .ads-wrap[hidden],.fine[hidden],#empty{display:none!important}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to listings</a>
+
+  <nav aria-label="Contact and Instagram">
+    <a class="side l" id="sideContact" href="mailto:howdy@ladesignweekend.com">Contact<span class="sr">: email howdy@ladesignweekend.com</span></a>
+    <a class="side r" id="sideIg" href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a>
+  </nav>
+
+  <header>
+    <nav class="left" aria-label="Main">
+      <ul>
+        <li><a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a></li>
+        <li><a href="../about/">About</a></li>
+        <li><a href="../partners/">Partners</a></li>
+        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+      </ul>
+    </nav>
+    <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
+    <nav class="right" aria-label="More">
+      <ul>
+        <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
+        <li><a href="../press/">Press</a></li>
+        <li><a href="../jobs/" aria-current="page">Jobs</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="mbar" role="banner">
+    <a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a>
+    <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 2.2 C 8 1.4, 17 2.8, 25 1.8"/><path d="M1 12.1 C 9 12.9, 18 11.4, 25 12.3"/></svg>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="disc" id="disc">
+      <button class="x" id="menuClose" type="button" aria-label="Close menu">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5 L14 13.6 M13.8 2.2 L2.3 13.8"/></svg>
+      </button>
+      <ul>
+        <li><a href="../about/">About</a></li>
+        <li><a href="../partners/">Partners</a></li>
+        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+        <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
+        <li><a href="../press/">Press</a></li>
+        <li><a href="../jobs/" aria-current="page">Jobs</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main">
+    <div class="head">
+      <div class="kicker">Help wanted &amp; for hire</div>
+      <h1>Jobs</h1>
+    </div>
+
+    <div class="strip" aria-label="About these listings">
+      <span><b>LAD/W Classifieds</b></span>
+      <button class="ft-open" id="ftOpen" type="button" aria-haspopup="dialog">Fortune teller</button>
+      <span>Free to post</span>
+    </div>
+
+    <div class="tools">
+      <div class="filters" role="group" aria-label="Show listings">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="hiring" aria-pressed="false">Hiring</button>
+        <button type="button" data-f="forhire" aria-pressed="false">For hire</button>
+      </div>
+      <a class="place" href="mailto:howdy@ladesignweekend.com?subject=Jobs%20listing&amp;body=Hiring%20or%20for%20hire%3A%0AName%20(company%20or%20person)%3A%0ADescription%3A%0AWho%20to%20contact%3A">Place a listing<span class="sr">: email howdy@ladesignweekend.com</span></a>
+    </div>
+
+    <p class="soon">Coming soon</p>
+
+    <h2 class="sr" id="adsHeading">Listings</h2>
+    <div class="ads-wrap" id="adsWrap" hidden>
+      <ol class="ads" id="ads" aria-labelledby="adsHeading"></ol>
+      <div class="ink-layer" id="inkLayer" aria-hidden="true"></div>
+    </div>
+    <p class="empty" id="empty" hidden>No listings here yet. Check back soon.</p>
+    <p class="fine" hidden>Placeholder listings — swap in the real ones. Listings run four weeks.</p>
+  </main>
+  <footer class="sitefoot"><nav aria-label="Site information"><ul><li><a href="../terms-privacy/">Privacy &amp; Terms</a></li><li><a href="../code-of-conduct/">Code of Conduct</a></li><li><a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a></li><li><a href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a></li></ul></nav></footer>
+  <div class="sr" id="status" role="status" aria-live="polite"></div>
+
+  <div class="ft" id="ft" hidden role="dialog" aria-modal="true" aria-labelledby="ftSay">
+    <div class="box">
+      <button class="x" id="ftClose" type="button" aria-label="Close fortune teller">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5 L14 13.6 M13.8 2.2 L2.3 13.8"/></svg>
+      </button>
+      <div class="say" id="ftSay">pick a number</div>
+      <svg class="teller" id="teller" viewBox="0 0 400 400" role="group" aria-label="Paper fortune teller"></svg>
+      <div class="slip" id="ftSlip" hidden><p id="ftText"></p></div>
+      <div class="count" id="ftCount" aria-hidden="true"></div>
+      <div class="row" id="ftRow" hidden><button type="button" id="ftAgain">ask again</button><button type="button" id="ftDone">close</button></div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  /* ---------- listings (placeholders) ----------
+     kind: 'hiring' or 'forhire' · name: company or person · role: optional line under the name
+     text: description · contact: email or link · boxed: true for a boxed ad */
+  const ADS = [
+    {kind:'hiring',  name:'Studio Name',   role:'Studio assistant · part time', text:'Small furniture studio in Frogtown looking for an organized, hands-on assistant three days a week. Shop experience a plus, good humor required.', contact:'jobs@studioname.com', boxed:true},
+    {kind:'forhire', name:'Your Name',     role:'Graphic designer',              text:'Identity, packaging and print. Ten years in-house and freelance, happy to jump in on short projects or long ones. Portfolio on request.', contact:'hello@yourname.com'},
+    {kind:'hiring',  name:'Company Name',  role:'Showroom associate',            text:'Design showroom on La Brea hiring a full-time associate to help clients, manage samples and keep the floor looking good.', contact:'careers@companyname.com'},
+    {kind:'forhire', name:'Your Name',     role:'Photographer',                  text:'Interiors, objects and portraits. Available for editorial and brand work across LA, with or without styling.', contact:'@yourhandle'},
+    {kind:'hiring',  name:'Studio Name',   role:'Junior architect',              text:'Residential practice seeking a junior designer with strong drawing skills and a curious eye. Two to three years of experience.', contact:'studio@studioname.com', boxed:true},
+    {kind:'forhire', name:'Your Name',     role:'Woodworker · fabricator',       text:'Custom millwork, prototypes and small-batch production. My own shop in Glassell Park, comfortable working from drawings or sketches.', contact:'shop@yourname.com'},
+    {kind:'hiring',  name:'Company Name',  role:'Social media lead · freelance', text:'Lighting brand looking for someone to shape our feed and shoot quick content in the studio. Ten hours a week to start.', contact:'hi@companyname.com'},
+    {kind:'forhire', name:'Your Name',     role:'Textile designer',              text:'Weaving, surface pattern and color. Open to collaborations, residencies and part-time studio roles.', contact:'yourname@email.com'}
+  ];
+  const LABEL = {hiring:'Hiring', forhire:'For hire'};
+
+  const list = document.getElementById('ads');
+  let filter = 'all';
+  function contactHref(c){
+    if (/^https?:\/\//.test(c)) return c;
+    if (c.startsWith('@')) return 'https://www.instagram.com/' + c.slice(1);
+    if (c.includes('@')) return 'mailto:' + c;
+    return null;
+  }
+  function render(){
+    list.innerHTML = '';
+    const shown = ADS.filter(a => filter === 'all' || a.kind === filter);
+    shown.forEach(a => {
+      const li = document.createElement('li');
+      li.className = 'ad' + (a.boxed ? ' boxed' : ''); li.dataset.k = ADS.indexOf(a);
+      const href = contactHref(a.contact), ext = href && !href.startsWith('mailto:');
+      li.innerHTML = `
+        <span class="tag ${a.kind}">${LABEL[a.kind]}</span>
+        <h2>${a.name}</h2>
+        ${a.role ? `<div class="role">${a.role}</div>` : ''}
+        <p>${a.text}</p>
+        <div class="foot">
+          <div class="contact">Contact: ${href ? `<a href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${a.contact}${ext ? '<span class="sr"> (opens in a new tab)</span>' : ''}</a>` : a.contact}</div>
+          <button class="circle-it" type="button" aria-pressed="false">Circle it<span class="sr">: ${LABEL[a.kind]}, ${a.name}</span></button>
+        </div>`;
+      const btn = li.querySelector('.circle-it');
+      if (circled.has(ADS.indexOf(a))){ btn.setAttribute('aria-pressed', 'true'); btn.firstChild.textContent = 'Circled'; }
+      btn.addEventListener('click', () => toggleCircle(li, btn));
+      list.appendChild(li);
+    });
+    document.getElementById('empty').hidden = shown.length > 0;
+    if (typeof drawCircles === 'function') requestAnimationFrame(() => drawCircles(-1));
+  }
+
+  /* filters: the active one gets the pen circle */
+  const fbtns = [...document.querySelectorAll('.filters button')];
+  function markFilter(){
+    fbtns.forEach(b => {
+      b.querySelectorAll('svg').forEach(n => n.remove());
+      const on = b.dataset.f === filter;
+      b.setAttribute('aria-pressed', String(on));
+      if (on){
+        const w = b.offsetWidth + 16, h = b.offsetHeight + 4;
+        const svg = inkSvg(w, h, 11, 1.4); b.appendChild(svg); drawIn(svg, .45, 0);
+      }
+    });
+  }
+  fbtns.forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f; render(); markFilter();
+    const n = list.children.length;
+    say(`Showing ${n} ${filter === 'all' ? 'listings' : LABEL[filter].toLowerCase() + ' listings'}`);
+  }));
+
+  /* circle an ad in pen, the way you would in a newspaper */
+  const circled = new Map();          // listing index -> pen seed
+  const inkLayer = document.getElementById('inkLayer'), adsWrap = document.getElementById('adsWrap');
+  function drawCircles(animateKey){
+    inkLayer.innerHTML = '';
+    const base = adsWrap.getBoundingClientRect();
+    list.querySelectorAll('.ad').forEach(li => {
+      const k = +li.dataset.k; if (!circled.has(k)) return;
+      const r = li.getBoundingClientRect();
+      const w = r.width + 24, h = r.height + 20;
+      const svg = inkSvg(w, h, circled.get(k), 1.8, {amp: .5, tilt: 0});
+      svg.style.left = (r.left - base.left - 12) + 'px'; svg.style.top = (r.top - base.top - 10) + 'px';
+      inkLayer.appendChild(svg);
+      if (k === animateKey) drawIn(svg, .7, 0);
+    });
+  }
+  function toggleCircle(li, btn){
+    const k = +li.dataset.k;
+    if (circled.has(k)){ circled.delete(k); btn.setAttribute('aria-pressed', 'false'); btn.firstChild.textContent = 'Circle it'; }
+    else { circled.set(k, 3 + Math.floor(Math.random() * 40)); btn.setAttribute('aria-pressed', 'true'); btn.firstChild.textContent = 'Circled'; }
+    drawCircles(k);
+  }
+  window.addEventListener('resize', () => drawCircles(-1));
+  function say(msg){ const st = document.getElementById('status'); st.textContent = ''; setTimeout(() => { st.textContent = msg; }, 30); }
+  render();
+
+  /* ---------- side links: same height as on the homepage ---------- */
+  // homepage: halfway between the top line (~44px) and the top of the full-size logo (centered at 40% / 36% on phones)
+  function placeSides(){
+    const W = window.innerWidth, H = window.innerHeight;
+    const logoW = Math.min(W * 0.8, 760), logoH = logoW * 0.2006;   // logo aspect
+    const logoTop = H * (W <= 600 ? 0.36 : 0.40) - logoH / 2;
+    const y = (44 + logoTop) / 2;
+    document.getElementById('sideContact').style.top = y + 'px';
+    document.getElementById('sideIg').style.top = y + 'px';
+  }
+
+  /* ---------- ballpoint ink ---------- */
+  const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  let seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  // a loose, slightly overshooting loop, like a pen circling something
+  function inkLoop(w, h, s0, o = {}){
+    seed = s0;
+    const cx = w / 2, cy = h / 2, rx = w / 2 - 3, ry = h / 2 - 3;
+    const amp = o.amp ?? 1, drift = o.drift ?? 0.9;
+    const turns = o.turns ?? 1.16, steps = 140, start = -2.5 + rnd() * .3, tilt = o.tilt ?? -0.08;
+    let d = '';
+    for (let i = 0; i <= steps; i++){
+      const t = i / steps, ang = start + t * turns * Math.PI * 2;
+      const wob = 1 + (Math.sin(t * 9 + 1.3) * 0.03 + Math.sin(t * 23) * 0.01 + (rnd() - .5) * 0.006) * amp + (t > .86 ? (t - .86) * drift : 0);
+      const x = Math.cos(ang) * rx * wob, y = Math.sin(ang) * ry * wob;
+      d += (i ? 'L' : 'M') + (cx + x * Math.cos(tilt) - y * Math.sin(tilt)).toFixed(1) + ' ' + (cy + x * Math.sin(tilt) + y * Math.cos(tilt)).toFixed(1);
+    }
+    return d;
+  }
+  function inkSvg(w, h, s0, weight, o){
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const d = inkLoop(w, h, s0, o);
+    // two passes: a main stroke and a faint second line, like a pen pressing unevenly
+    [[weight, .92], [weight * .5, .35]].forEach(([sw, op], k) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('stroke-width', sw); p.setAttribute('opacity', op);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--ink)');
+      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+      if (k) p.setAttribute('transform', 'translate(0.8 0.6)');
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  function drawIn(svg, dur, delay){
+    if (CALM) return;
+    svg.querySelectorAll('path').forEach(p => {
+      const L = p.getTotalLength();
+      p.style.transition = 'none'; p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      p.getBoundingClientRect();
+      p.style.transition = `stroke-dashoffset ${dur}s cubic-bezier(.6,.1,.3,1) ${delay}s`;
+      p.style.strokeDashoffset = 0;
+    });
+  }
+  // circle the current page in the desktop bar
+  function navCircle(){
+    document.querySelectorAll('svg.ink').forEach(n => n.remove());
+    const a = document.querySelector('header nav a[aria-current="page"]');
+    if (!a) return;
+    const r = a.getBoundingClientRect();
+    if (!r.width) return;                       // bar hidden (phones)
+    const pad = 14, w = r.width + pad * 2 + 10, h = r.height + pad * 2;
+    const svg = inkSvg(w, h, 7, 1.5); svg.classList.add('ink');
+    svg.style.position = 'absolute';
+    svg.style.left = (r.left + window.scrollX - pad - 5) + 'px';
+    svg.style.top = (r.top + window.scrollY - pad) + 'px';
+    document.body.appendChild(svg);
+    drawIn(svg, .7, .25);
+  }
+
+  /* ---------- phone menu: a hand-drawn circle with the links stacked inside ---------- */
+  const menu = document.getElementById('menu'), disc = document.getElementById('disc'), burger = document.getElementById('burger');
+  function openMenu(){
+    menu.hidden = false;
+    disc.querySelectorAll(':scope > svg, .cur').forEach(n => n.remove());
+    const D = disc.offsetWidth;                // layout size (ignores the pop-in scale)
+    const ring = inkSvg(D + 12, D + 12, 19, 2, {amp: .35, drift: .25, tilt: 0, turns: 1.08}); ring.classList.add('ring'); disc.prepend(ring);
+    // small loop around the page you're on
+    const cur = disc.querySelector('a[aria-current="page"]');
+    if (cur){
+      const ul = cur.closest('ul');
+      const x = ul.offsetLeft + cur.offsetLeft, y = ul.offsetTop + cur.offsetTop;
+      const w = cur.offsetWidth + 22, h = cur.offsetHeight + 14;
+      const s2 = inkSvg(w, h, 7, 1.4); s2.classList.add('cur');
+      Object.assign(s2.style, {position:'absolute', left:(x - 11) + 'px', top:(y - 7) + 'px', pointerEvents:'none', overflow:'visible'});
+      disc.appendChild(s2);
+      drawIn(s2, .45, .55);
+    }
+    requestAnimationFrame(() => menu.classList.add('on'));
+    drawIn(ring, .75, .05);
+    burger.setAttribute('aria-expanded', 'true');
+    disc.querySelector('a').focus({preventScroll: true});
+  }
+  function closeMenu(){
+    menu.classList.remove('on');
+    burger.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { menu.hidden = true; }, CALM ? 0 : 250);
+    burger.focus({preventScroll: true});
+  }
+  burger.addEventListener('click', openMenu);
+  document.getElementById('menuClose').addEventListener('click', closeMenu);
+  menu.addEventListener('click', e => { if (e.target === menu) closeMenu(); });
+
+  /* ---------- paper fortune teller ---------- */
+  const FORTUNES = ["The stars have reviewed your portfolio. They’d like to discuss.", "A job with good light and a no-wobble chair is in your future.", "Someone’s about to call your very specific taste “exactly what we need.”", "That idea you scribbled beside the grocery list is ready for its close-up.", "Your next collaborator appreciates the tiny details—and your snack recommendations.", "An opportunity with excellent bones is taking shape.", "A person with a budget and a good eye is about to learn your name.", "The best idea in the room will have your fingerprints all over it.", "An email you’ll be happy to open is on its way.", "Your “I have a thought” is about to improve the whole plan.", "Your next project comes with good people and a suspiciously comfortable chair.", "A creative door opens. Hold it for someone carrying snacks.", "Your portfolio is about to be admired for the exact thing you almost cut.", "A lucky break has impeccable typography.", "A job with room for your ideas is looking for its favorite person.", "Someone will pay you to notice that the lamp is wrong. That’s expertise.", "A good brief, a kind team, a sharp pencil. The stars have arranged the trifecta.", "Your next yes comes with a clear scope. A rare and beautiful alignment.", "You’re about to turn “could be fun” into “when do we start?”", "The person who gets your references also has a budget. A celestial event.", "A new role is entering your orbit. It has great lighting and an actual budget.", "Your talent for making chaos look intentional is in demand. As it should be.", "A tiny detail becomes the big idea. You saw it first.", "A future colleague is about to say the best words: “We trust your eye.”", "Your next job has good bones, a good brief, and a very good font.", "Your unusual reference folder is about to become extremely relevant.", "The stars say send the invoice. They also say it’ll be paid promptly.", "A chance encounter becomes a meeting. The meeting has excellent snacks.", "Your next opportunity has a chair with your name on it. It swivels.", "A project you love is about to ask for your excellent opinions.", "Your taste is about to have a very productive day.", "Someone will ask where you found that. A good conversation—and maybe a job—will follow.", "Your next role comes with a calendar invite that actually includes an agenda.", "The stars have aligned: clear feedback and one round of revisions.", "Your next big idea arrives with a swatch, a sketch, and a very enthusiastic yes.", "The right person sees your work and thinks, “Get them in here.”", "A good opportunity is on its way. It even has a useful attachment.", "A career plot twist comes with better lighting.", "Your next collaboration begins with: “I love that reference.”", "Your eye for beautiful solutions is about to make someone’s day easier.", "Someone is about to become your favorite person to brainstorm with.", "Your excellent chair instincts are only the beginning.", "A new idea is circling. You have just the right pen for it.", "Your next pitch finds a room full of yeses.", "A very good job is on its way; the description has verbs you actually like.", "Your next yes is a door with good hardware and an even better view.", "Your skills are about to meet a brief with a proper budget.", "One small hello makes your calendar much more interesting.", "A little luck, a very good eye, and a project worth staying up for."];
+  const ft = document.getElementById('ft'), teller = document.getElementById('teller');
+  const ftSay = document.getElementById('ftSay'), ftCount = document.getElementById('ftCount');
+  const ftSlip = document.getElementById('ftSlip'), ftText = document.getElementById('ftText'), ftRow = document.getElementById('ftRow');
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  // highlighter colors on the eight inside flaps
+  const HL = [
+    {name:'orange', c:'#FF9F43'}, {name:'yellow', c:'#FFE14D'}, {name:'blue', c:'#73CFF5'}, {name:'pink', c:'#FF8DC7'},
+    {name:'green', c:'#93E27E'}, {name:'purple', c:'#B9A0FF'}, {name:'red', c:'#FF6F61'}, {name:'peach', c:'#FFC59E'}
+  ];
+  const NUMS = [3, 4, 6, 8];
+  const C = 200, A0 = 50, A1 = 350;
+  // eight triangles from the centre: corner / edge-midpoint pairs, clockwise from top-left
+  const PTS = [[A0,A0],[C,A0],[A1,A0],[A1,C],[A1,A1],[C,A1],[A0,A1],[A0,C]];
+  const TRI = PTS.map((p, i) => [[C, C], p, PTS[(i + 1) % 8]]);
+  let ftState = 'closed', ftStage = 'number', ftBusy = false, ftReturn = null, lastFortune = -1;
+  let fseed = 5;
+  const frnd = () => { fseed = (fseed * 16807) % 2147483647; return (fseed - 1) / 2147483646; };
+  const wait = ms => new Promise(r => setTimeout(r, CALM ? Math.min(ms, 120) : ms));
+
+  // a pen line with a little wobble (two passes, like the circles)
+  function penLine(g, x1, y1, x2, y2, w = 1.6){
+    const mx = (x1 + x2) / 2 + (frnd() - .5) * 3, my = (y1 + y2) / 2 + (frnd() - .5) * 3;
+    const d = `M${x1 + (frnd() - .5) * 2} ${y1 + (frnd() - .5) * 2} Q${mx} ${my} ${x2 + (frnd() - .5) * 2} ${y2 + (frnd() - .5) * 2}`;
+    [[w, .92, 0], [w * .5, .35, .7]].forEach(([sw, op, off]) => {
+      const p = document.createElementNS(SVGNS, 'path');
+      p.setAttribute('d', d); p.setAttribute('class', 'ink-l'); p.setAttribute('stroke-width', sw); p.setAttribute('opacity', op);
+      p.style.cssText = 'fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;pointer-events:none';   // inline so it survives <use> copies
+      if (off) p.setAttribute('transform', `translate(${off} ${off * .8})`);
+      g.appendChild(p);
+    });
+  }
+  function el(tag, attrs, parent){ const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.appendChild(n); return n; }
+  // highlighter: a slightly uneven fill pulled in from the pen lines, plus a couple of streaks
+  function highlight(g, tri, color){
+    const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+    const pts = tri.map(([x, y]) => [x + (cx - x) * .1 + (frnd() - .5) * 5, y + (cy - y) * .1 + (frnd() - .5) * 5]);
+    el('polygon', {points: pts.map(p => p.join(',')).join(' '), fill: color, opacity: .62, class: 'hl'}, g);
+    el('polygon', {points: pts.map(([x, y]) => [x + (cx - x) * .18 + 3, y + (cy - y) * .18 - 2].join(',')).join(' '), fill: color, opacity: .35, class: 'hl'}, g);
+  }
+
+  function paper(g){
+    el('rect', {x: A0 - 3, y: A0 + 5, width: A1 - A0 + 6, height: A1 - A0, fill: 'rgba(0,0,0,.07)', rx: 2}, g);   // soft shadow
+    el('rect', {x: A0, y: A0, width: A1 - A0, height: A1 - A0, fill: '#fff'}, g);
+  }
+  function drawClosed(){
+    teller.innerHTML = ''; fseed = 5;
+    const g = el('g', {}, teller);
+    paper(g);
+    // four pockets: the outside of the folded teller, each with a number
+    penLine(g, A0, A0, A1, A0); penLine(g, A1, A0, A1, A1); penLine(g, A1, A1, A0, A1); penLine(g, A0, A1, A0, A0);
+    penLine(g, C, A0, C, A1); penLine(g, A0, C, A1, C);
+    // faint crease lines
+    const cr = el('g', {opacity: .35}, g);
+    penLine(cr, A0, A0, A1, A1, 1); penLine(cr, A1, A0, A0, A1, 1);
+    const spots = [[125, 125], [275, 125], [275, 275], [125, 275]];
+    NUMS.forEach((n, i) => {
+      const [x, y] = spots[i];
+      const b = el('g', {class: 'pick', role: 'button', tabindex: 0, 'aria-label': `Number ${n}`}, g);
+      el('rect', {x: x - 70, y: y - 70, width: 140, height: 140, class: 'hit'}, b);
+      const t = el('text', {x, y: y + 22, 'text-anchor': 'middle', 'font-size': 82}, b); t.textContent = n;
+      onPick(b, () => pickNumber(n));
+    });
+  }
+  // open state 'a' shows the even flaps, 'b' the odd ones (like pinching it open one way, then the other)
+  function drawOpen(which, pickable){
+    teller.innerHTML = ''; fseed = which === 'a' ? 11 : 23;
+    const g = el('g', {}, teller);
+    paper(g);
+    const show = TRI.map((_, i) => (i % 2 === 0) === (which === 'a'));
+    // every folded shape is colored in; the four facing you are the ones you can pick
+    TRI.forEach((tri, i) => highlight(g, tri, HL[i].c));
+    // folds
+    penLine(g, A0, A0, A1, A0); penLine(g, A1, A0, A1, A1); penLine(g, A1, A1, A0, A1); penLine(g, A0, A1, A0, A0);
+    penLine(g, A0, A0, A1, A1); penLine(g, A1, A0, A0, A1); penLine(g, C, A0, C, A1); penLine(g, A0, C, A1, C);
+    TRI.forEach((tri, i) => {
+      if (!show[i] && !pickable) return;          // every colored flap can be picked
+      const cx = (tri[0][0] + tri[1][0] * 1.15 + tri[2][0] * 1.15) / 3.3, cy = (tri[0][1] + tri[1][1] * 1.15 + tri[2][1] * 1.15) / 3.3;
+      const label = pickable === 'color' ? HL[i].name : '';
+      const b = el('g', pickable ? {class: 'pick', role: 'button', tabindex: 0, 'aria-label': pickable === 'color' ? HL[i].name : `Flap ${i % 4 + 1}`} : {}, g);
+      if (pickable) el('polygon', {points: tri.map(p => p.join(',')).join(' '), class: 'hit'}, b);
+      if (label){ const t = el('text', {x: cx, y: cy + 8, 'text-anchor': 'middle', 'font-size': 30, transform: `rotate(${(frnd() - .5) * 14} ${cx} ${cy})`}, b); t.textContent = label; }
+      if (pickable === 'color') onPick(b, () => pickColor(HL[i].name));
+      if (pickable === 'flap') onPick(b, () => openFlap(i, tri));
+    });
+  }
+  // build the open teller as four corner pieces (each a clipped copy of the same drawing)
+  function drawFolding(){
+    teller.innerHTML = ''; fseed = 11;
+    const defs = el('defs', {}, teller);
+    const art = el('g', {id: 'ftArt'}, defs);
+    paper(art);
+    TRI.forEach((tri, i) => highlight(art, tri, HL[i].c));
+    penLine(art, A0, A0, A1, A0); penLine(art, A1, A0, A1, A1); penLine(art, A1, A1, A0, A1); penLine(art, A0, A1, A0, A0);
+    penLine(art, A0, A0, A1, A1); penLine(art, A1, A0, A0, A1); penLine(art, C, A0, C, A1); penLine(art, A0, C, A1, C);
+    // the shadowy inside you glimpse when it opens
+    const quads = [[A0, A0], [C, A0], [C, C], [A0, C]];          // TL, TR, BR, BL
+    return quads.map(([x, y], q) => {
+      const cp = el('clipPath', {id: 'ftq' + q}, defs);
+      el('rect', {x, y, width: C - A0, height: C - A0}, cp);
+      const g = el('g', {class: 'quad'}, teller);
+      el('use', {href: '#ftArt', 'clip-path': `url(#ftq${q})`}, g);
+      return g;
+    });
+  }
+  // open one way ('v': top pair up, bottom pair down) or the other ('h': left pair out, right pair out)
+  function setOpen(quads, axis, amt){
+    const d = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    quads.forEach((g, q) => {
+      const dx = axis === 'h' ? d[q][0] * amt : 0, dy = axis === 'v' ? d[q][1] * amt : 0;
+      const tilt = axis === 'v' ? d[q][0] * d[q][1] * amt * .12 : -d[q][0] * d[q][1] * amt * .12;
+      g.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}deg)`;
+    });
+  }
+  // each count gives the whole teller a quarter-twist one way, then back the other way
+  async function foldCount(steps, render){
+    drawFolding();
+    teller.querySelectorAll(':scope > .quad').forEach(n => n.remove());   // one whole sheet, no seams
+    const g = el('g', {}, teller);
+    el('use', {href: '#ftArt'}, g);
+    g.style.transformBox = 'view-box'; g.style.transformOrigin = '200px 200px';
+    g.style.transition = CALM ? 'none' : 'transform .26s cubic-bezier(.3,.7,.3,1)';
+    for (let k = 0; k < steps; k++){
+      g.style.transform = `rotate(${k % 2 === 0 ? 45 : -45}deg) scale(.96)`;
+      render(k);
+      await wait(280);
+      g.style.transform = 'rotate(0deg) scale(1)';
+      await wait(170);
+    }
+  }
+
+  function onPick(node, fn){
+    node.addEventListener('click', () => { if (!ftBusy) fn(); });
+    node.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !ftBusy){ e.preventDefault(); fn(); } });
+  }
+  function pulse(){ if (CALM) return; teller.classList.remove('pulse'); void teller.getBoundingClientRect(); teller.classList.add('pulse'); }
+  function focusFirstPick(){ teller.querySelector('.pick')?.focus({preventScroll: true}); }
+
+  async function pickNumber(n){
+    ftBusy = true; ftSay.textContent = `${n}…`; ftCount.textContent = '';
+    let state = n % 2 ? 'a' : 'b', counted = [];
+    await foldCount(n, k => { counted.push(k + 1); ftCount.textContent = counted.join(' · '); });
+    ftState = state; ftStage = 'color'; ftBusy = false;
+    ftSay.textContent = 'pick a color'; drawOpen(state, 'color'); focusFirstPick();
+    say(`Counted to ${n}. Pick a color.`);
+  }
+  async function pickColor(name){
+    ftBusy = true; ftSay.textContent = name; ftCount.textContent = '';
+    let state = ftState, letters = [];
+    await foldCount(name.length, k => { letters.push(name[k]); ftCount.textContent = letters.join('-'); });
+    if (name.length % 2) state = state === 'a' ? 'b' : 'a';
+    ftState = state; ftStage = 'flap'; ftBusy = false;
+    ftSay.textContent = 'pick a flap to open'; drawOpen(state, 'flap'); focusFirstPick();
+    say(`Spelled ${name}. Pick a flap to open.`);
+  }
+  async function openFlap(i, tri){
+    ftBusy = true;
+    // the flap folds back, then the fortune is revealed
+    const cover = el('polygon', {points: tri.map(p => p.join(',')).join(' '), fill: 'var(--paper)', stroke: 'var(--ink)', 'stroke-width': 1.4}, teller);
+    if (!CALM){ cover.style.transformOrigin = `${C}px ${C}px`; cover.style.transition = 'transform .45s ease, opacity .45s ease'; void cover.getBoundingClientRect(); cover.style.transform = 'scale(1.25)'; cover.style.opacity = '0'; }
+    await wait(450);
+    let k; do { k = Math.floor(Math.random() * FORTUNES.length); } while (k === lastFortune && FORTUNES.length > 1);
+    lastFortune = k;
+    teller.style.display = 'none'; ftCount.textContent = '';
+    ftSay.textContent = 'your fortune';
+    ftText.textContent = FORTUNES[k];
+    ftSlip.hidden = false; ftRow.hidden = false;
+    // a hand-drawn slip of paper around it
+    ftSlip.querySelectorAll('svg').forEach(n => n.remove());
+    const w = ftSlip.offsetWidth, h = ftSlip.offsetHeight;
+    const s = el('svg', {viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true'}); fseed = 31 + k;
+    penLine(s, 6, 8, w - 8, 4); penLine(s, w - 8, 4, w - 4, h - 8); penLine(s, w - 4, h - 8, 8, h - 4); penLine(s, 8, h - 4, 6, 8);
+    ftSlip.prepend(s);
+    ftBusy = false;
+    say(`Your fortune: ${FORTUNES[k]}`);
+    document.getElementById('ftAgain').focus({preventScroll: true});
+  }
+  function resetTeller(){
+    ftStage = 'number'; ftState = 'closed'; ftBusy = false;
+    teller.style.display = ''; ftSlip.hidden = true; ftRow.hidden = true;
+    ftSay.textContent = 'pick a number'; ftCount.textContent = '';
+    drawClosed();
+  }
+  function openFt(){
+    ftReturn = document.activeElement; resetTeller(); ft.hidden = false; focusFirstPick();
+  }
+  function closeFt(){ ft.hidden = true; ftReturn?.focus({preventScroll: true}); }
+  document.getElementById('ftOpen').addEventListener('click', openFt);
+  document.getElementById('ftClose').addEventListener('click', closeFt);
+  document.getElementById('ftDone').addEventListener('click', closeFt);
+  document.getElementById('ftAgain').addEventListener('click', () => { resetTeller(); focusFirstPick(); });
+  ft.addEventListener('click', e => { if (e.target === ft) closeFt(); });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if (!ft.hidden){ closeFt(); return; }
+      if (!menu.hidden) closeMenu();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const box = !ft.hidden ? ft : (!menu.hidden ? menu : null);
+    if (!box) return;
+    const f = [...box.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+
+  function layout(){ placeSides(); navCircle(); markFilter(); }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 100); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
+  window.addEventListener('load', layout);
+})();
+</script>
+</body>
+</html>

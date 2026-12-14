@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms &amp; Privacy — Los Angeles Design Week/End</title>
+<link rel="preload" href="../fonts/biro.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"Biro Script";font-weight:400;font-display:block;src:url("../fonts/biro.woff2") format("woff2")}
+  @font-face{font-family:"NHG Display Bold";font-weight:700;font-display:swap;
+    src:url("../fonts/NHaasGroteskDSPro-75Bd.woff2") format("woff2"),local("NeueHaasGroteskDisp Pro Bd"),local("NHaasGroteskDSPro-75Bd"),local("Neue Haas Grotesk Display Pro Bold")}
+  :root{
+    --display:"NHG Display Bold","Neue Haas Grotesk Display Pro","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --text:"Neue Haas Grotesk Display Pro","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --ink:#141414;           /* ballpoint / biro black */
+    --rule:#000;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--paper:#FFFFFF}
+  html{background:var(--paper)}
+  body{font-family:var(--text);color:#000;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+
+  /* ---------- skip link (keyboard only) ---------- */
+  .skip{position:absolute;left:12px;top:12px;z-index:20;background:#000;color:#fff;padding:10px 14px;font-size:13px;
+    letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transform:translateY(-200%)}
+  .skip:focus{transform:none}
+  :focus-visible{outline:3px solid #000;outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- side links: same spot as the homepage ---------- */
+  .side{position:fixed;z-index:5;color:#000;text-decoration:none;white-space:nowrap;writing-mode:vertical-rl;
+    font-family:var(--text);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:0 6px}
+  .side::after{content:"";position:absolute;inset:-10px -8px}
+  .side:hover{text-decoration:underline;text-underline-offset:3px}
+  .side.l{left:14px;transform:translateY(-50%) rotate(180deg)}
+  .side.r{right:14px;transform:translateY(-50%)}
+
+  /* ---------- header: half-size logo, nav flanking ---------- */
+  /* one graphic bar: heavy rule on top, hairline below, logo in the middle */
+  header{margin:22px 56px 0;padding:16px 0;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:0}
+  .logo{display:block;width:min(26vw,380px)}
+  .logo img{display:block;width:100%;height:auto}
+  nav ul{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,2vw,28px)}
+  /* both sides spaced evenly: sun → logo on the left, logo → edge on the right */
+  nav.left ul::after{content:"";width:0}
+  nav.right ul::before{content:"";width:0}
+  nav.right ul::after{content:"";width:30px}    /* a sun-sized space, so the right mirrors the left */
+  nav a{position:relative;display:inline-block;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;text-decoration:none;padding:6px 2px}
+  nav a::after{content:"";position:absolute;inset:-10px -8px}
+  nav a:hover{text-decoration:underline;text-underline-offset:3px}
+  nav a[aria-current="page"]:hover{text-decoration:none}
+  .br{display:none}
+  /* ---------- phone bar + circle menu ---------- */
+  .mbar{display:none;grid-template-columns:44px 1fr 44px;align-items:center;margin:18px 40px 0;gap:8px}
+  .mbar .sun{width:24px}
+  .mbar .logo{justify-self:center;width:min(56vw,250px)}
+  .burger{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;justify-self:end}
+  .burger svg{width:26px;height:14px;overflow:visible}
+  .burger path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .menu{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(255,255,255,.88);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease}
+  .menu.on{opacity:1}
+  .menu[hidden]{display:none}
+  .disc{position:relative;width:min(84vw,360px);aspect-ratio:1;border-radius:50%;background:var(--paper);display:grid;place-items:center;
+    transform:scale(.92);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .menu.on .disc{transform:none}
+  .disc > svg.ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);overflow:visible;pointer-events:none}
+  .disc svg path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+  .disc ul{list-style:none;text-align:center;position:relative;margin:0}
+  .disc li{margin:2px 0}
+  .disc a{position:relative;display:inline-block;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.06em;
+    text-transform:uppercase;text-decoration:none;padding:5px 10px}
+  .disc .x{all:unset;cursor:pointer;position:absolute;right:17%;top:17%;width:36px;height:36px;display:grid;place-items:center}
+  .disc .x svg{width:16px;height:16px}
+  .disc .x path{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .sun{display:block;width:30px;height:auto;transition:transform .6s ease}
+  .sun-link:hover .sun{transform:rotate(40deg)}
+  /* hand-drawn circle around the current page */
+  .ink{position:absolute;pointer-events:none;overflow:visible}
+  .ink path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- page body ---------- */
+  main{max-width:820px;margin:0 auto;padding:70px 64px 70px}
+  .head{width:fit-content;margin:0 auto 22px;text-align:center}
+  .kicker{font-family:"Biro Script","Bradley Hand",cursive;font-size:25px;line-height:1;color:var(--ink);transform:rotate(-2deg);display:block;margin-bottom:-4px}
+  .head h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,7vw,92px);line-height:.88;letter-spacing:-.01em;text-transform:uppercase;margin-top:10px}
+  .jump{display:flex;justify-content:center;gap:12px;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .jump a{text-decoration:none;padding:6px 2px}
+  .jump a:hover{text-decoration:underline;text-underline-offset:3px}
+  .upd{text-align:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#444;margin:8px 0 26px}
+  .tools{display:flex;justify-content:flex-end;margin-bottom:8px}
+  .tools button{all:unset;cursor:pointer;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 0}
+  .tools button:hover,.tools button:focus-visible{text-decoration:underline;text-underline-offset:3px}
+  .doc{margin:0 0 56px;scroll-margin-top:20px}
+  .doc > h2{font-family:"Biro Script","Bradley Hand",cursive;font-weight:400;font-size:clamp(44px,5vw,60px);line-height:1;transform:rotate(-1.5deg);transform-origin:left;margin:10px 0 18px;color:var(--ink)}
+  .doc p,.doc li{font-size:16px;line-height:1.55}
+  .doc p{margin:0 0 12px}
+  .doc p.caps{font-size:14px;letter-spacing:.01em}
+  .doc ul,.doc ol{margin:0 0 14px 22px}
+  .doc li{margin:0 0 6px;padding-left:4px}
+  .doc h4{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:22px 0 8px}
+  .doc .kv{margin:0 0 6px}
+  .doc .lu{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#444;margin-top:18px}
+  .doc a{text-underline-offset:3px}
+  details.sec{border-top:1px solid #000}
+  details.sec:last-of-type{border-bottom:1px solid #000}
+  details.sec summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;
+    font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+  details.sec summary::-webkit-details-marker{display:none}
+  details.sec summary:hover .st{text-decoration:underline;text-underline-offset:3px}
+  details.sec summary:focus-visible{outline:3px solid #000;outline-offset:2px}
+  .pm{position:relative;flex:none;width:14px;height:14px}
+  .pm::before,.pm::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:#000;transform:translateY(-50%);transition:transform .2s}
+  .pm::after{transform:translateY(-50%) rotate(90deg)}
+  details[open] .pm::after{transform:translateY(-50%) rotate(0deg)}
+  .sb{padding:2px 0 18px}
+  @media (prefers-reduced-motion: reduce){ .pm::before,.pm::after{transition:none} }
+  @media (max-width:820px){
+    header{display:none}
+    .mbar{display:grid}
+    main{padding:50px 56px 56px}
+    .head .kicker{font-size:21px}
+  }
+  @media (max-width:420px){ main{padding-left:50px;padding-right:50px} }
+  /* ---------- footer: privacy, conduct, contact ---------- */
+  .sitefoot{text-align:center;padding:26px 56px 30px;font-family:var(--text,"Helvetica Neue",Helvetica,Arial,sans-serif);font-size:11px;letter-spacing:.08em;text-transform:uppercase;flex:none}
+  .sitefoot ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin:0;padding:0}
+  .sitefoot li+li::before{content:"·";margin:0 10px;opacity:.7}
+  .sitefoot a{color:inherit;text-decoration:none}
+  .sitefoot a:hover,.sitefoot a[aria-current="page"]{text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to Terms &amp; Privacy</a>
+
+  <nav aria-label="Contact and Instagram">
+    <a class="side l" id="sideContact" href="mailto:howdy@ladesignweekend.com">Contact<span class="sr">: email howdy@ladesignweekend.com</span></a>
+    <a class="side r" id="sideIg" href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a>
+  </nav>
+
+  <header>
+    <nav class="left" aria-label="Main">
+      <ul>
+        <li><a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a></li>
+        <li><a href="../about/">About</a></li>
+        <li><a href="../partners/">Partners</a></li>
+        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+      </ul>
+    </nav>
+    <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
+    <nav class="right" aria-label="More">
+      <ul>
+        <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
+        <li><a href="../press/">Press</a></li>
+        <li><a href="../jobs/">Jobs</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="mbar" role="banner">
+    <a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a>
+    <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 2.2 C 8 1.4, 17 2.8, 25 1.8"/><path d="M1 12.1 C 9 12.9, 18 11.4, 25 12.3"/></svg>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="disc" id="disc">
+      <button class="x" id="menuClose" type="button" aria-label="Close menu">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5 L14 13.6 M13.8 2.2 L2.3 13.8"/></svg>
+      </button>
+      <ul>
+        <li><a href="../about/">About</a></li>
+        <li><a href="../partners/">Partners</a></li>
+        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+        <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
+        <li><a href="../press/">Press</a></li>
+        <li><a href="../jobs/">Jobs</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main">
+    <div class="head">
+      <div class="kicker">the fine print</div>
+      <h1>Terms &amp; Privacy</h1>
+    </div>
+    <nav class="jump" aria-label="On this page"><a href="#terms">Terms of Use</a><span aria-hidden="true">·</span><a href="#privacy">Privacy Policy</a></nav>
+    <p class="upd">Last updated August 31, 2026</p>
+    <div class="tools"><button type="button" id="allBtn" aria-pressed="false">Open all sections</button></div>
+
+    <article class="doc" id="terms" aria-labelledby="t-terms">
+      <h2 id="t-terms"><span class="sr">LA Design Week/end — </span>Terms of Use</h2>
+<p class="caps">PLEASE READ THESE TERMS OF USE CAREFULLY BEFORE ACCESSING OR USING THIS WEBSITE.</p>
+<p>Holland Like The Country LLC, a California limited liability company doing business as LA Design Week/end (&quot;LADW,&quot; &quot;us,&quot; or &quot;we&quot;), owns and operates this website, along with any related web services, registration and ticketing pages, products, offerings, and LADW&#x27;s associated social media accounts.</p>
+<p>By accessing, using, downloading, or viewing this website—or any related products or services (as defined below) (collectively, the “Site”)—you agree to be bound by these terms and conditions (“Terms of Use”). The Terms of Use, together with our Privacy Policy (below) (collectively, the “Terms”), govern your use of the Site, any free materials and resources provided through the Site, and any other services or products we make available (collectively, the “Services”).</p>
+<p>These Terms constitute a legally binding agreement between LADW and you, whether you are using the Site personally or on behalf of an entity (collectively, “you”).</p>
+<p class="caps">BY ACCESSING OR USING ANY PART OF THE SITE, PRODUCTS, OR SERVICES, YOU ACKNOWLEDGE THAT YOU HAVE READ, UNDERSTOOD, AND AGREED TO BE BOUND BY THESE TERMS, WHICH INCLUDE A TERMS OF SALE AGREEMENT, AN ARBITRATION AGREEMENT, A WAIVER OF CLASS-ACTION RIGHTS, AND LIMITATIONS OF LIABILITY.</p>
+<p>If you do not agree to these Terms or to comply with all applicable laws, you must immediately stop accessing or using the Site and Services.</p>
+<p>If you have any questions about these Terms, please contact us at <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a>.</p>
+<p>If you access any LADW content via a third-party social media network (including, without limitation, Facebook, Twitter, Instagram, or Pinterest), you also agree to comply with that network’s own terms and conditions.</p>
+<details class="sec" id="s19"><summary><span class="st">INDEPENDENT HOSTS, VENUES, AND EVENTS</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>LADW is a decentralized, citywide design event. LADW programming is presented at locations owned and operated by independent businesses, studios, galleries, venues, organizations, and other third parties (each, a &quot;Host&quot;), and may also involve sponsors, collaborators, and other third parties. A listing on an LADW schedule, map, website, or promotional material does not mean that LADW owns, operates, staffs, supervises, inspects, or controls the Host, its premises, its programming, or anything it serves, sells, or provides.</p>
+<p>Each Host is solely responsible for its own event. That includes the acts and omissions of its personnel, and its programming, displays, installations, speakers, demonstrations, food, beverages, alcohol service, retail sales, staffing, security, crowd control, capacity, permits, licenses, insurance, accessibility, safety practices, and compliance with law. To the fullest extent permitted by law, LADW disclaims responsibility and liability for all of it.</p>
+<p>Products, services, samples, promotions, and activations offered by Hosts, sponsors, vendors, and other third parties are theirs alone. LADW does not endorse, warrant, or assume responsibility for them, and any transaction you enter into with a Host or other third party is between you and that party. Individual events may also have their own terms, waivers, capacity limits, accessibility conditions, security procedures, or age restrictions, and if an event-specific rule conflicts with these Terms, the event-specific rule controls for that event.</p>
+</div></details>
+<details class="sec" id="s27"><summary><span class="st">CONTENT ON THE SITE</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p><strong>Intellectual Property Rights.</strong> You agree that the Site itself, as well as all content, photographs, sound or videos, media, images, formulas, graphics, webinars, training materials, products, podcasts, services and/or other information and materials, and selection and arrangements thereof is copyrighted work under the United States and other copyright laws, and is the property of or licensed by LADW, made available on the Site or any information, materials, and content transferred via a downloadable file or link by us or other third parties (collectively the “Content”). All trademarks, service marks, and trade names (collectively, the “Marks”) are trademarks or registered trademarks of and are proprietary to LADW or other respective owners that have granted LADW the right to use such Marks. Subject to your compliance with these Terms, we hereby grant you a limited, non-exclusive, non-transferable, and non-sublicensable, and revocable right to access, view, and use the Site solely for your personal purposes and non-commercial use, and as we otherwise intend. LADW reserves the right to monitor the Services and Content for the purpose of determining that your usage complies with these Terms.</p>
+<p>You may not modify, publish, transmit, participate in the transfer or sale of, reproduce, create derivative works of, distribute, publicly perform, publicly display, or in any way exploit any of the materials or Content on our Site in whole or in part, other than as necessary for your own personal non-commercial use, without our written consent.  Modification of the Content or use of the Content for any other purpose is a violation of the copyright and other proprietary rights of LADW, as well as other authors who created the materials, and may be subject to monetary damages and penalties.</p>
+<p><strong>Third-Party Content.</strong> Our Site contains Content that we create and may also include Content provided by third parties.  We do not monitor, we do not endorse, and we are not liable for any third-party content.  There may be some inadvertent inaccuracies or errors in the content and we do not guarantee the accuracy, integrity, completeness or quality of the content on our Site or located at third party URLs that may be posted on our Site.  LADW is not responsible for the content on any linked site or any link contained in a linked site.  We do not endorse or accept responsibility for the content of such third-party sites.</p>
+<p><strong>Third-Party Services.</strong> Third parties may offer their services directly to you through the Site.  In such case, you may be required to agree to the third party’s terms of service and/or privacy policy to use the service.  LADW will not be liable in any way for the acts or omissions of such third party, the terms of service or privacy policy or its failure to adhere to its terms of services or privacy policy, or any loss, damages, liability or expenses (including attorneys’ fees) that you may incur arising from or related to such third party’s services or products.</p>
+</div></details>
+<details class="sec" id="s38"><summary><span class="st">YOUR CONDUCT ON THE SITE</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p><strong>Eligibility.</strong> To use the Site, you must be, and represent and warrant that you are, of legal age (18 years of age or older) and competence, or that a parent or legal guardian is acting on your behalf. By using the Site on behalf of any third party, you are representing to us that you are an authorized representative of that third party and that your use of the Site constitutes that third party’s acceptance of these Terms. In addition, if you have been previously prohibited from accessing the Site or the website of any of our affiliates, you are not permitted to access the Site.</p>
+<p><strong>Registering for Others; Minors.</strong> If you register, purchase, or apply on behalf of another person or an entity, you represent that you are authorized to do so and that you have made that person or entity aware of these Terms. LADW programming is generally open to all ages unless a listing or venue states otherwise, and a parent or legal guardian must register a minor, is responsible for supervising the minor and deciding whether an event is appropriate for the minor, and accepts these Terms on the minor&#x27;s behalf.</p>
+<p><strong>Account Information.</strong> If you create an account, any information that you choose to provide us must be true, accurate, current, and complete. You are entirely responsible for maintaining the confidentiality of your password and account. You are entirely responsible for any and all activities that occur under your account. Your account is non-transferrable. You cannot sell, combine, or otherwise share it with any other person. Any violation of these Terms, including, without limitation, failure to maintain updated and correct information about your account or any acts or omissions that may cause your account to fall out of good standing and we may cancel your account in our sole discretion. When you register with LADW and/or this Site, you expressly consent to receive any notices, announcements, agreements, disclosures, reports, documents, communications concerning new products or services, or other records or correspondence from LADW.</p>
+<p><strong>Feedback.</strong> If you send comments or suggestions about the Site to LADW, including, but not limited to, notes, text, drawings, images, designs or computer programs, such submissions shall become, and shall remain, the sole property of LADW. No submission shall be subject to any obligation of confidence on the part of LADW. LADW shall exclusively own all rights to (including intellectual property rights thereto), and shall be entitled to unrestricted use, publication, and dissemination as to all such submissions for any purpose, commercial or otherwise without any acknowledgment or compensation to you.</p>
+<p><strong>Prohibited Conduct.</strong> You agree not to copy or imitate the appearance, design or style of our Site or any Content. The technology and software underlying our Site and the Services are the property of LADW, our affiliates and/or our business partners. You agree that you will not use our Site or its Content to take any of the following actions:</p>
+<ul><li>Defame, abuse, harass, stalk, threaten, or otherwise violate the legal rights of LADW or any other person or entity;</li><li>Use the Service or Site or Products commercially, except as expressly permitted by these Terms, including the Host Participation Terms;</li><li>Reverse engineer, decompile, tamper with or disassemble the technology used to provide the Services or Site or Products (except as and only to the extent any foregoing restriction is prohibited by a non-waivable provision of applicable law);</li><li>Interfere with or damage the Services, Site, Products, or underlying any technology;</li><li>Impersonate or misrepresent your identity or affiliation;</li><li>Attempt to obtain unauthorized access to the Services or Site;</li><li>Violate, misappropriate or infringe a third party’s intellectual property or other right, or any social media platform terms;</li><li>Violate any law, rule, or regulation;</li><li>Transmit executable programming or corrupted files of any kind, including viruses, spyware, trojan horses, Easter eggs or any other similar software or programs that may damage or adversely affect the operation of another person&#x27;s computer, our Site, software or hardware, third party websites or telecommunications equipment;</li><li>Falsify or delete any author attributions, legal or other proper notices or proprietary designations or labels of the origin or the source of software posted or contributed content or other material; or</li><li>Engage in any illegal activities.</li></ul>
+<p>Use of our Site is subject to existing laws and legal process. Nothing contained in these Terms will limit our right to comply with governmental, court, and law-enforcement requests or requirements relating to your use of our Site.</p>
+</div></details>
+<details class="sec" id="s64"><summary><span class="st">PRIVACY POLICY</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>All of the information that we collect from you, such as your email address and related personal information, is subject to our Privacy Policy. LADW&#x27;s Privacy Policy (which describes how we collect, use, and disclose your information and your consent to that collection, use, and disclosure) is incorporated into and is a part of these Terms. You can read the full Privacy Policy at below.</p>
+</div></details>
+<details class="sec" id="s68"><summary><span class="st">DMCA COPYRIGHT INFRINGEMENT AND TAKE-DOWN POLICY</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p><strong>Infringement Notification.</strong> LADW respects the rights of others and we expect users of our Site and Services to do the same. These Terms prohibit the infringement of the copyrights of others, and it is also our policy that we may remove, suspend, terminate access, or take other appropriate action against repeat offenders. We may also remove content that in our sole discretion appears to infringe the intellectual property rights of others.</p>
+<p><strong>How to File an Infringement Notification.</strong> If you have evidence, know, or have a good faith belief that content residing on or accessible through our Site infringes a copyright which you own or for which you are a designated agent, please send a notice of infringement by email to:</p>
+<p>Holland Denvir, DMCA Agent, Holland Like The Country LLC, 4438 Jasper St., Unit 1/2, Los Angeles, CA 90032</p>
+<p>Email Address: <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a></p>
+<p>Send such notice with the information that sets forth the items specified below:</p>
+<ol><li>Identify the copyrighted work claimed to have been infringed. If multiple copyrighted works are covered by a single notification, provide a representative list of such works.</li><li>Identify the material that is claimed to be infringing or to be the subject of infringing activity. Include information reasonably sufficient to permit LADW to locate the material. Please provide a URL and screenshots for each item. Include the specific asset(s) or page(s) that you claim to be infringing. Say “entire work” ONLY if all assets/pages in a collection/document are infringing.</li><li>Include details of your claim to the material, or your relationship to the material’s copyright holder.</li><li>Provide your full name, address, and telephone number should we need to clarify your claim.</li><li>Provide a working email address where we can contact you to confirm your claim.</li><li>If true, include the following statement: “I have a good faith belief that use of the copyrighted materials described above as the allegedly infringing web pages is not authorized by the copyright owner, its agent, or the law.”</li><li>If true, include the following statement: “I swear, under penalty of perjury, that the information in the notification is accurate and that I am the copyright owner or am authorized to act on behalf of the copyright owner to make this complaint.”</li><li>Sign the document, physically or electronically.</li></ol>
+<p>ANY NOTICE THAT DOES NOT COMPLY WITH THE REQUIREMENTS OF TITLE 17, UNITED STATES CODE, SECTION 512(c)(3) WILL NOT RECEIVE A RESPONSE. NOTHING IN THIS POLICY IS INTENDED TO EXPAND OR SUPPLEMENT THE LEGAL RIGHTS, PROCEDURES AND REMEDIES AUTHORIZED AND GRANTED UNDER THE DMCA. Please note that you may be liable for damages, including but not limited to costs and attorneys’ fees, under the DMCA if you knowingly materially misrepresent: (a) that material on the Site infringes upon your copyright; or (b) that material on the Site was removed or disabled by mistake or misidentification. If a user is found to be an infringer of the copyright rights of others, LADW may terminate access to the user’s account.</p>
+</div></details>
+<details class="sec" id="s88"><summary><span class="st">TERMS OF SALE FOR PRODUCTS AND/OR SERVICES</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p><strong>Products and/or Services.</strong> Through the Site, certain products, subscriptions, memberships or other services may be offered for purchase, all of which are referred to as the “Products and/or Services”. The fees for such Products and/or Services are as listed on the Site. All fees are due at the time of booking the Products and/or Services unless otherwise indicated on the Site, and LADW will have no obligation to provide Products and/or Services until such fees are paid. All Products and/or Services are subject to these Terms of Use.</p>
+<p><strong>What We Sell.</strong> For purposes of this section, &quot;Products and/or Services&quot; includes tickets, passes, RSVPs, and registrations for LADW programming; Host, partner, sponsor, and vendor participation fees; memberships and direct support; advertising placements; and photography and other services we provide directly. Many LADW events are free. Payments may be processed through third-party registration and membership platforms, and your use of a platform is also governed by its own terms. Payment card information is collected and processed by that platform or by a payment processor, and we do not receive or store full payment card numbers.</p>
+<p><strong>Memberships and Direct Support.</strong> Memberships, subscriptions, and direct support are sold through a third-party membership platform (currently Patreon) and are billed on a recurring basis until cancelled. Before you enroll, that platform discloses the price, the billing frequency, and how to cancel, and your enrollment is your affirmative consent to those recurring charges on those terms. You may cancel at any time through your account on that platform without further steps; cancellation takes effect at the end of the billing period then in progress, your benefits continue through the end of that period, and we do not refund the portion of a period already elapsed. We will give you notice before any change to the price or billing frequency of a membership you hold.</p>
+<p><strong>Memberships and Support Are Not Tax-Deductible.</strong> LADW is operated by a limited liability company and is not a tax-exempt charitable organization. Memberships and contributions are not charitable contributions and are not tax-deductible, and we do not provide donation acknowledgment letters. Unless a specific benefit is described at the time you enroll or contribute, a contribution does not entitle you to admission, goods, services, or any other benefit.</p>
+<p><strong>Photography and Other Services We Provide.</strong> Where we provide photography or other services directly, the scope, fee, schedule, and delivery timeline are set out in the quote, order form, or invoice we provide, which controls if it conflicts with these Terms. We retain ownership of the copyright in the images and other materials we create, and on payment in full we grant you a nonexclusive license to use them for the purposes stated in that quote or order form. We do not guarantee any particular image, shot, edit, quantity, or other outcome, and scheduling may be affected by weather, access, permits, and venue conditions.</p>
+<p><strong>Advertising Placements.</strong> Advertising in our zine, website, newsletter, or other channels is subject to our acceptance and to the specifications and deadlines we publish. If you submit an advertisement, you represent that you own or have all rights, licenses, and permissions necessary for its content and for us to publish it, and that it is accurate and complies with applicable law, and you grant us a nonexclusive license to reproduce, display, distribute, and archive it in the applicable placement and in our archives. We may decline, edit for format, remove, or discontinue any advertisement. We do not guarantee circulation, placement, positioning, impressions, response, or results, and publication is not an endorsement.</p>
+<p><strong>Products and/or Services Descriptions.</strong> We try to make the Site thorough, accurate, and helpful to our customers. Nonetheless, there may be times when certain information contained on the Site may be incorrect, incomplete, inaccurate, or appear inaccurate because of the browser, hardware, or other technology that you use. We apologize in advance for any such errors that may result in an incorrect price, inaccurate description, item unavailability or otherwise affect your order. We reserve the right to correct errors (whether by changing information on the Site or by informing you of the error and giving you an opportunity to cancel your order) or to update Product information at any time without notice.</p>
+<p><strong>Availability and Pricing.</strong> LADW reserves the right to change the prices and available Products and/or Services at any time. Quantities of some Products and/or Services may be limited and availability cannot always be guaranteed. Products and/or Services offered for sale on this Site are for sale only in the United States and all prices are quoted in U.S. dollars. We may occasionally make errors in the stated prices on this Site. If a Service’s correct price is higher than the listed price, we will, in our discretion, either confirm the correct price with you or cancel your order and notify you of such cancellation.</p>
+<p><strong>Purchasing Products and Services.</strong> The display of Products and/or Services on the Site invites you to make an offer to purchase the Products and/or Services. Your order is an offer to buy the Products and/or Services, which we accept only by providing the Products and/or Services or confirming your request for Products and/or Services. Any confirmation that you receive after placing an order does not constitute an acceptance of your offer and is subject to correction for any reason.</p>
+<p><strong>Orders.</strong> We have the right to refuse or limit any orders and limit quantities. We will not be liable if a Service is unavailable or if the date of Services need to be rescheduled. All orders are non-cancelable; we may grant or deny cancellation requests in our sole and absolute discretion. We reserve the right to provide substantially similar Products or Services to fulfill your order.</p>
+<p><strong>Returns and Refunds.</strong> Recurring memberships and direct support are handled as described in the memberships paragraph below. Except as otherwise stated in this paragraph or as required by law, all sales are final, and we do not allow returns, refunds, substitutions, or transfers. Host registration fees are nonrefundable, including if LAD/W declines an application or determines that a proposed location falls outside the neighborhoods mapped for the applicable year.</p>
+<p><strong>Payment.</strong> You authorize us (and any payment processor) to charge your payment card for all purchases you make. We accept the forms of payment stated on the Site and, for credit card payments, charge your credit card when your order is processed. The bank issuing your credit card may control when to release funds in the case of an order cancellation or refund. We reserve the right to use the payment information you provide us in connection with this payment to provide better service to you should you wish to use our service again in the future and to protect us from fraud and other losses. Completion of a payment transaction is contingent upon: (a) you providing complete personal, account, transaction and any other information needed, (b) authorization of the payment by your credit or debit card company, and (c) acceptance of your payment. You may cancel your payment prior to your final submission of it to us. We may, in our sole discretion, cancel your payment at any time by providing notice to you through your contact information or by a notice when you attempt to make a payment. We may cancel a payment or prevent you from initiating future payments for any reason, including, without limitation, the following: (i) if you attempt to use the Products and/or Services in breach of any applicable law or regulation, including the card network rules or regulations; (ii) if you use the Products and/or Services in breach of these Terms; (iii) if we suspect fraudulent, unlawful or improper activity regarding a payment; (iv) if we detect, in our sole discretion, that your payments have excessive disputes, high reversal rates or present a relatively high risk of losses; or (v) failure to cooperate in an investigation or provide additional information when requested.</p>
+<p><strong>Taxes.</strong> Stated prices do not include any customs duties, sales, use, value-added, excise, federal, state, local or other taxes. You are solely responsible for the payment of such taxes related to your purchase. We have the right to charge you for any taxes that we believe we are required to pay or collect related to your purchase.</p>
+<p><strong>Personal Use Only.</strong> Except as expressly permitted by these Terms, including the Host Participation Terms, Products and/or Services are for your personal use only. You agree not to sell or resell any Products and/or Services you purchase.</p>
+<p><strong>No Harassment.</strong> You agree to treat LADW and its principals, employees, and contractors in a professional capacity at all times, and LADW reserves the right to suspend and terminate Services to you at any time without refund in the event LADW feels unsafe or uncomfortable in any way.</p>
+<p><strong>Questions?</strong> If you have questions about these Terms or about a purchase, contact us at Holland Like The Country LLC, doing business as LA Design Week/end, 4438 Jasper St., Unit 1/2, Los Angeles, California 90032, or by email at:</p>
+<p><a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a></p>
+</div></details>
+<details class="sec" id="s124"><summary><span class="st">EVENT PARTICIPATION TERMS</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>This section applies to you when you register for, attend, or otherwise participate in LADW programming.</p>
+<p><strong>What Your Registration Provides.</strong> A ticket, pass, RSVP, or registration is a personal, revocable license to attend the programming described in the applicable listing, on the date and at the time stated, subject to capacity, the Host&#x27;s rules, and these Terms. It gives you the opportunity to visit participating locations, attend programming, and experience the citywide event. It does not guarantee admission at any particular time, seating, parking, the participation of any particular Host, speaker, or exhibitor, or the availability of any refreshments, merchandise, activity, or experience. Many events are free and operate on a first-come, first-served basis, and locations may reach capacity.</p>
+<p><strong>Changes, Postponement, and Cancellation.</strong> Programming, Hosts, locations, dates, hours, and capacity may change. We may postpone, relocate, modify, suspend, or cancel any programming because of weather, safety, permitting, venue conditions, public health, force majeure, or other circumstances. Except as required by law or as expressly stated in the refund paragraph above, we are not responsible for travel, lodging, transportation, production, or other costs you incur in connection with a change or cancellation.</p>
+<p><strong>Assumption of Risk.</strong> You understand that LADW programming takes place at privately owned locations operated by Hosts throughout Los Angeles, that you travel independently to and among those locations, and that attending involves ordinary risks. Those risks include crowds, lines, stairs, uneven or outdoor surfaces, tools, machinery, installations and demonstrations, food and beverages, alcohol served by others, transportation and parking, and the conduct of Hosts, other attendees, and other third parties. You voluntarily assume those risks and are responsible for your own safety, belongings, transportation, and decisions while participating.</p>
+<p><strong>Release.</strong> To the fullest extent permitted by law, you release LADW and its owners, officers, directors, managers, members, employees, contractors, volunteers, agents, affiliates, and representatives from any claim, demand, loss, or liability arising out of or relating to your attendance at, participation in, or travel to or from LADW programming, including any act or omission of a Host, venue, sponsor, vendor, or other attendee. This release does not apply to liability that cannot lawfully be released, including liability for our own gross negligence or willful misconduct. You waive California Civil Code Section 1542, which reads: &quot;A general release does not extend to claims that the creditor or releasing party does not know or suspect to exist in his or her favor at the time of executing the release and that, if known by him or her, would have materially affected his or her settlement with the debtor or released party.&quot;</p>
+<p><strong>Conduct and Removal.</strong> You must comply with applicable law and with the reasonable instructions of LADW, Hosts, venue staff, security, and emergency personnel. You may not engage in harassment, discrimination, threats, violence, unsafe or unlawful conduct, unauthorized commercial solicitation, property damage, or conduct that interferes with another person&#x27;s participation. You may not resell, duplicate, transfer, or misuse a registration or credential, or misrepresent your identity, eligibility, or affiliation. We and any Host may refuse or revoke admission when reasonably necessary for safety, capacity, legal compliance, or enforcement of these Terms. Removal does not create a right to a refund.</p>
+<p><strong>Photography and Recording.</strong> LADW and its authorized photographers, videographers, media partners, Hosts, and sponsors may photograph, film, and record LADW programming. By entering an area where recording is taking place, you grant LADW a perpetual, worldwide, royalty-free right to use your image, voice, name, likeness, and participation in editorial, archival, documentary, and promotional materials relating to LADW, without further notice, approval, or payment, to the extent permitted by law. We will make reasonable efforts to honor a direct request not to be the focus of a photograph or recording, but we cannot guarantee exclusion from incidental crowd or background footage. If you bring a minor, you grant these rights on the minor&#x27;s behalf as the minor&#x27;s parent or legal guardian, and you should consider this before bringing a minor. Concerns may be sent to <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a>.</p>
+<p><strong>Sponsors, Vendors, and Other Third Parties.</strong> Sponsors, partners, exhibitors, vendors, and other third parties may offer products, services, samples, promotions, links, or activations at or through LADW programming. Their offerings, statements, data practices, and conduct are their own, and participation in an activation may be subject to separate terms and privacy notices. LADW is not responsible for third-party products, services, websites, transactions, or representations.</p>
+</div></details>
+<details class="sec" id="s142"><summary><span class="st">HOST PARTICIPATION TERMS</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>This section applies to you if you apply to participate, or participate, in LADW as a host, venue, exhibitor, partner, sponsor, or vendor (each treated as a &quot;Host&quot; for purposes of this section). It is in addition to the rest of these Terms and to any separate written agreement you sign with us, which controls if it conflicts with this section.</p>
+<p><strong>Applications and Fees.</strong> Host applications are submitted through our application and registration pages. We may accept or decline any application in our sole discretion. Participation fees are those posted at the time of application and are payable when you apply. Host registration fees are nonrefundable except as required by law. This includes applications LAD/W declines and applications for proposed locations outside the neighborhoods mapped for the applicable year. Your participation is conditioned on payment of the applicable fee and on your compliance with these Terms and with the Host requirements we publish for the applicable year.</p>
+<p><strong>What You Receive.</strong> In exchange for the participation fee, you receive the promotional and brand-feature opportunities described in the Host materials for the applicable year, which may include a listing on the LADW schedule and map, inclusion in LADW promotional channels, and the right to identify yourself as an LADW Host as we authorize. We do not guarantee any level of attendance, foot traffic, press coverage, placement, impressions, sales, or other result.</p>
+<p><strong>You Operate Your Own Event.</strong> You are an independent business, and you alone control and are responsible for your event and your premises. That includes your personnel, programming, displays, installations, speakers, demonstrations, food, beverages, alcohol service, retail sales, staffing, security, capacity and crowd control, accessibility, sanitation, and compliance with all applicable laws, permits, licenses, and insurance requirements, as well as with the Host requirements we publish (which may include restroom access, drinking water, and display of LADW signage). You will maintain commercial general liability insurance in at least the amounts stated in those requirements and will provide a certificate of insurance on request. Nothing in these Terms creates a partnership, joint venture, agency, employment, or franchise relationship between you and LADW, and neither party may bind the other.</p>
+<p><strong>Host Content and Your Representations.</strong> You grant LADW a nonexclusive, worldwide, royalty-free, sublicensable license to use, reproduce, edit for length and format, display, distribute, publish, and archive your name, business name, logos, trademarks, images, photographs, video, event descriptions, links, and other materials you submit or authorize (collectively, &quot;Host Content&quot;) in connection with promoting, presenting, documenting, and archiving LADW. You represent and warrant that you own or have all rights, licenses, releases, and permissions necessary to provide the Host Content and to grant this license — including any releases required from photographers, designers, artists, models, and other rights holders — and that our use of the Host Content as permitted here will not infringe or violate the rights of any third party. You remain responsible for the Host Content, and we may decline, edit, remove, or correct any Host Content that is inaccurate, unlawful, infringing, unsafe, misleading, or outside program requirements.</p>
+<p><strong>Use of the LADW Marks.</strong> We grant you a limited, nonexclusive, revocable, nontransferable license to use the LADW name and logos solely to promote your participation in LADW during the applicable year, in accordance with any brand guidelines we provide. You may not modify the marks, register any confusingly similar mark, or use the marks in a way that suggests that LADW sponsors, endorses, or is responsible for your own products, services, or event. All goodwill from your use inures to LADW, and this license ends when your participation ends.</p>
+<p><strong>Host Indemnity.</strong> To the extent permitted by law, you agree to defend, indemnify, and hold harmless LADW and its owners, officers, directors, managers, members, employees, contractors, volunteers, agents, affiliates, and representatives from and against third-party claims, losses, liabilities, damages, and reasonable costs and attorneys&#x27; fees arising from or related to your event, your premises, your personnel, your products or services, your service of food or alcohol, your Host Content, your use of the LADW marks, or your breach of these Terms. This paragraph does not require you to indemnify anyone for that party&#x27;s own gross negligence or willful misconduct.</p>
+<p><strong>Removal from Programming.</strong> We may decline, postpone, relocate, or remove any event, listing, or Host from LADW programming, before or during the event, if we reasonably determine that it presents a safety, legal, licensing, permitting, or reputational concern, or that it does not comply with these Terms or the published Host requirements. If we do so after your listing has been published, participation fees already paid are not refundable.</p>
+</div></details>
+<details class="sec" id="s160"><summary><span class="st">DISPUTES</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>Subject to applicable law, you and LADW agree that any dispute that has arisen or may arise between us relating in any way to your use of or access to the Services or Site, any breach, enforcement, or termination of these Terms, or otherwise relating to LADW in any way will be resolved in accordance with the provisions set forth in this Section.</p>
+<p><strong>Informal Resolution.</strong> If you have any dispute with us, you agree that before taking any formal action, you will contact us at <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a>, provide a brief, written description of the dispute and your contact information (including your username, if your dispute relates to an account) and allow sixty (60) days to pass, during which we will attempt to reach an amicable resolution of any issue.</p>
+<p><strong>Arbitration.</strong> These Terms and each of its parts evidence a transaction involving interstate commerce, and the Federal Arbitration Act applies in all cases and governs the interpretation and enforcement of the arbitration rules and arbitration proceedings. Any dispute covered by this section must be asserted individually in binding arbitration administered by the American Arbitration Association (“AAA”) in accordance with its Commercial Arbitration Rules and the AAA Supplementary Procedures for Consumer-Related Disputes (including, without limitation, utilizing desk, phone or video conference proceedings where appropriate and permitted to mitigate costs of travel). The arbitrator shall not conduct any form of class or collective arbitration nor join or consolidate claims by or for individuals. The arbitrator, and not any federal, state, or local court or agency, shall have exclusive authority to resolve any dispute relating to the interpretation, applicability, enforceability or formation of these Terms, including, but not limited to, any claim that all or any part of these Terms is void or voidable or a particular claim is subject to arbitration. Judgment on the award rendered by the arbitrator may be entered in any court of competent jurisdiction.</p>
+<p><strong>Award.</strong> For matters where the relief sought is over $5,000, the arbitrator’s decision will include the essential findings and conclusions upon which the arbitrator based the award. The arbitrator will decide the substance of all claims in accordance with applicable law, including recognized principles of equity, and will honor all claims of privilege recognized by law. The arbitrator shall not be bound by rulings in prior arbitrations involving different users but is bound by rulings in prior arbitrations involving the same LADW user to the extent required by applicable law. The arbitrator’s award shall be final and binding and judgment on the award rendered by the arbitrator may be entered in any court having jurisdiction thereof. THE ARBITRATOR MAY AWARD RELIEF (INCLUDING MONETARY, INJUNCTIVE, AND DECLARATORY RELIEF) ONLY IN FAVOR OF THE INDIVIDUAL PARTY SEEKING RELIEF AND ONLY TO THE EXTENT NECESSARY TO PROVIDE RELIEF NECESSITATED BY THAT PARTY’S INDIVIDUAL CLAIM(S). ANY RELIEF AWARDED CANNOT AFFECT OTHER USERS.</p>
+<p><strong>Exceptions.</strong> There are only two exceptions to this arbitration agreement:</p>
+<p>First, if a party reasonably believes that the other party has in any manner infringed or threatened to infringe the intellectual property rights of the other party, the party who owns the intellectual property rights may seek injunctive or other appropriate interim relief in any court of competent jurisdiction.</p>
+<p>Second, any claim of $500 or less may, at the option of the claiming party, be resolved in small claims court within the United States, if the claim and the parties are within the jurisdiction of the small claims court and so long as the matter remains in such court and advances only on an individual (non-class, non-representative) basis.</p>
+<p><strong>Costs of Arbitration.</strong> Payment of all filing, administration, and arbitrator fees will be governed by the AAA’s rules, unless otherwise stated in this agreement to arbitrate. If the value of the relief sought is $5,000 or less, at your request, LADW will reimburse you for all filing, administration, and arbitrator fees associated with the arbitration following the earlier of the arbitrator’s decision or settlement. In the event the arbitrator determines the claim(s) you assert in the arbitration to be frivolous, LADW is relieved of its obligation to reimburse you for any fees associated with the arbitration.</p>
+<p><strong>Future Amendments to the Agreement to Arbitrate.</strong> Notwithstanding any provision in the Terms to the contrary, you and we agree that if we make any amendment to this agreement to arbitrate in the future, that amendment shall not apply to any claim that was filed in a legal proceeding against LADW prior to the effective date of the amendment. The amendment shall apply to all other disputes or claims governed by the agreement to arbitrate that have arisen or may arise between you and LADW. If you do not agree to these amended terms, you may close your account within thirty (30) days of the posting or notification and you will not be bound by the amended terms.</p>
+<p><strong>Judicial Forum for Legal Disputes.</strong> Unless you and we agree otherwise, in the event that the agreement to arbitrate above is found not to apply to you or to a particular claim or dispute, either as a result of your decision to opt out of the agreement to arbitrate, as a result of a decision by the arbitrator or a court order or because you have chosen to file an eligible lawsuit in small claims court, you agree that any claim or dispute that has arisen or may arise between you and LADW must be resolved exclusively by a state or federal court located in Los Angeles County, California. You and LADW agree to submit to the personal jurisdiction of the courts located within Los Angeles County, California for the purpose of litigating all such claims or disputes.</p>
+<p><strong>OPT-OUT.</strong> IF YOU ARE A NEW LADW USER, YOU CAN CHOOSE TO REJECT THE AGREEMENT TO ARBITRATE PROVISION (&quot;OPT-OUT&quot;) BY EMAILING US AN OPT-OUT NOTICE TO <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a> (&quot;OPT-OUT NOTICE&quot;). THE OPT-OUT NOTICE MUST BE RECEIVED NO LATER THAN THIRTY (30) DAYS AFTER THE DATE YOU ACCEPT THE TERMS OF SERVICE FOR THE FIRST TIME. IF YOU ARE NOT A NEW LADW USER, YOU HAVE UNTIL THIRTY (30) DAYS AFTER THE POSTING OF THE NEW TERMS OF SERVICE TO SUBMIT AN ARBITRATION OPT-OUT NOTICE.</p>
+<p><strong>Procedure.</strong> In order to opt-out, you must email your name, address (including street address, city, state, and zip code), and email address(es) associated with your Account(s) to which the opt-out applies and an unaltered digital image of a valid driver’s license which matches the name on your account to: <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a>. This procedure is the only way you can opt out of the agreement to arbitrate. If you opt out of the agreement to arbitrate, all other parts of the agreement and its Disputes Section will continue to apply to you. Opting out of this agreement to arbitrate has no effect on any previous, other, or future arbitration agreements that you may have with us.</p>
+<p class="caps"><strong>WAIVER.</strong> BY AGREEING TO THESE TERMS, YOU HEREBY IRREVOCABLY WAIVE ANY RIGHT YOU MAY HAVE TO A COURT TRIAL (OTHER THAN SMALL CLAIMS COURT AS PROVIDED ABOVE) OR TO SERVE AS A REPRESENTATIVE, AS A PRIVATE ATTORNEY GENERAL, OR IN ANY OTHER REPRESENTATIVE CAPACITY, OR TO PARTICIPATE AS A MEMBER OF A CLASS OF CLAIMANTS, IN ANY LAWSUIT, ARBITRATION OR OTHER PROCEEDING FILED AGAINST US AND/OR RELATED THIRD PARTIES.</p>
+</div></details>
+<details class="sec" id="s188"><summary><span class="st">INDEMNIFICATION</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>You hereby agree to indemnify, defend and hold LADW and all of our officers, directors, managers, members, employees, agents, information providers, affiliates, partners, and licensors (“LADW Party,” or collectively, the “LADW Parties”) harmless from and against any and all liability, claims, damages, losses, costs, and expenses, including attorneys&#x27; fees, incurred by any LADW Party arising from, related to, or in connection with (a) a violation of any provision of these Terms by you; or (b) arising from, related to, or connected with your violation of the rights of LADW or any other person or entity. We may, in our sole and absolute discretion, control the disposition of any such claim at your sole cost and expense. You may not settle any such claim without our express written consent. This defense and indemnification obligation is intended to extend to the fullest extent permitted by law and will survive these Terms and your use of the Site.</p>
+</div></details>
+<details class="sec" id="s192"><summary><span class="st">WARRANTIES &amp; DISCLAIMERS</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p><strong>Service Outages and Force Majeure.</strong> Unless you have greater rights in a separate signed agreement with us, we disclaim to the fullest extent permitted by law any service outages that are caused by our maintenance on the servers or the technology that underlies our Site, failures of our service providers (including telecommunications, hosting, and power providers), computer viruses, natural disasters or other destruction or damage of our facilities, acts of nature, war, civil disturbance, or any other cause beyond our reasonable control. Under no circumstances shall LADW or its licensor or service providers be held liable for any delay or failure in performance resulting directly or indirectly from an event beyond its reasonable control. This provision is not intended to disclaim liability that LADW may not disclaim under law.</p>
+<p class="caps">USE OF SITE AND CONTENT IS AT YOUR OWN RISK. WE DO NOT WARRANT THAT OUR SITE WILL BE UNINTERRUPTED OR ERROR FREE. IN ADDITION, WE DO NOT MAKE ANY WARRANTY AS TO THE CONTENT OR PROGRAMMING ON OUR SITE. OUR SITE, CONTENT AND PROGRAMMING ARE DISTRIBUTED ON AN &quot;AS IS, AS AVAILABLE&quot; BASIS TO THE FULLEST EXTENT PERMITTED BY LAW. ANY MATERIAL THAT YOU DOWNLOAD OR OTHERWISE OBTAIN THROUGH OUR SITE IS DONE AT YOUR OWN DISCRETION AND RISK, AND YOU WILL BE SOLELY RESPONSIBLE FOR ANY POTENTIAL DAMAGES TO YOUR COMPUTER SYSTEM OR LOSS OF DATA THAT RESULTS FROM YOUR DOWNLOAD OF ANY SUCH MATERIAL. NEITHER WE NOR ANY OF OUR AFFILIATES OR BUSINESS PARTNERS MAKES ANY WARRANTY THAT (I) OUR SITE, SERVICES, OR PROGRAMMING WILL MEET YOUR REQUIREMENTS OR EXPECTATIONS, (II) OUR SITE WILL BE UNINTERRUPTED, TIMELY, SECURE, OR ERROR FREE, (III) THE RESULTS THAT MAY BE OBTAINED FROM THE USE OF OUR SITE WILL BE ACCURATE OR RELIABLE, AND (IV) ANY ERRORS WILL BE CORRECTED. NEITHER WE NOR ANY OF OUR AFFILIATES OR BUSINESS PARTNERS MAKE ANY WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING, WITHOUT LIMITATION, WARRANTIES OF TITLE OR IMPLIED WARRANTIES OF NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE, WITH RESPECT TO OUR SITE, ANY CONTENT, OR ANY OF OUR SERVICES, TOOLS, PRODUCTS, PROGRAMMING, OR PROPERTIES. YOU EXPRESSLY AGREE THAT YOU WILL ASSUME THE ENTIRE RISK AS TO THE QUALITY AND THE PERFORMANCE OF OUR SITE AND THE ACCURACY OR COMPLETENESS OF ITS CONTENT AND PROGRAMMING. LADW ASSUMES NO RESPONSIBILITY FOR AND DISCLAIMS ALL LIABILITY TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW FOR ANY SUCH INACCURACIES, ERRORS OR OMISSIONS. NEITHER WE NOR OUR AFFILIATES OR BUSINESS PARTNERS WILL BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OF OR INABILITY TO USE OUR SITE, EVEN IF WE HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. THIS PROVISION IS NOT INTENDED TO DISCLAIM LIABILITY THAT LADW MAY NOT DISCLAIM UNDER APPLICABLE LAW.</p>
+<p class="caps"><strong>NO RESPONSIBILITY FOR THIRD-PARTY PRODUCTS SERVICES AND MATERIALS.</strong> LADW DOES NOT WARRANT, ENDORSE, GUARANTEE OR ASSUME RESPONSIBILITY FOR ANY PRODUCT OR SERVICE ADVERTISED OR OFFERED BY A THIRD PARTY THROUGH THE SITE OR ANY WEBSITE FEATURED OR LINKED TO THROUGH THE SITE, AND LADW WILL NOT BE A PARTY TO OR IN ANY WAY BE RESPONSIBLE FOR MONITORING ANY TRANSACTION BETWEEN YOU AND THIRD-PARTY PROVIDERS OF PRODUCTS OR SERVICES. LADW WILL NOT BE LIABLE FOR THE OFFENSIVE OR ILLEGAL CONDUCT OF ANY THIRD PARTY. YOU VOLUNTARILY ASSUME THE RISK OF HARM OR DAMAGE FROM THE FOREGOING. THE FOREGOING LIMITATIONS WILL APPLY TO THE FULLEST EXTENT PERMITTED BY LAW, EVEN IF A REMEDY FAILS OF ITS ESSENTIAL PURPOSE.</p>
+<p class="caps"><strong>NEW JERSEY RESIDENTS.</strong> TO NEW JERSEY RESIDENTS, THE PROVISIONS ABOVE ARE INTENDED TO BE AS BROAD AND INCLUSIVE AS PERMITTED BY THE LAW OF THE STATE OF NEW JERSEY ONLY.</p>
+</div></details>
+<details class="sec" id="s202"><summary><span class="st">LIMITATION OF LIABILITY</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p class="caps"><strong>NO CONSEQUENTIAL DAMAGES.</strong> IN NO EVENT, AS PERMITTED BY THE FULLEST EXTENT OF APPLICABLE LAW, WILL LADW, AND LADW PARTIES BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES RESULTING FROM THE PERFORMANCE, USE OF OR THE INABILITY TO USE THE SITE, SERVICES, EVENTS, CONTENT OR PRODUCTS, EVEN IF LADW HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES, WHETHER IN AN ACTION IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY, VIOLATION OF STATUTE OR OTHERWISE. THIS PROVISION IS NOT INTENDED TO EXCLUDE LIABILITY THAT LADW MAY NOT EXCLUDE UNDER APPLICABLE LAW.</p>
+<p class="caps"><strong>OUR LIABILITY IS LIMITED.</strong> IN ANY EVENT, OUR AGGREGATE LIABILITY WILL NOT EXCEED THE AMOUNT PAID FOR THE SERVICES OR PRODUCTS TO WHICH THE CLAIM RELATES OR, IF THE CLAIM DOES NOT RELATE TO A PRODUCT, $100. THIS PROVISION IS NOT INTENDED TO EXCLUDE LIABILITY THAT LADW MAY NOT EXCLUDE UNDER APPLICABLE LAW.</p>
+<p class="caps"><strong>NEW JERSEY RESIDENTS.</strong> TO NEW JERSEY RESIDENTS, THE PROVISIONS OF THIS SECTION ARE INTENDED TO BE AS BROAD AND INCLUSIVE AS PERMITTED BY THE LAW OF THE STATE OF NEW JERSEY ONLY.</p>
+</div></details>
+<details class="sec" id="s210"><summary><span class="st">TERMINATION &amp; SURVIVAL</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p><strong>Term.</strong> These Terms are effective unless and until terminated by us. We may, in our sole and absolute discretion and without any liability, modify, suspend or discontinue any aspect of the Site, temporarily or permanently, at any time and without prior notice.</p>
+<p><strong>Suspension and Termination.</strong> We may deny you access to all or part of the Site at any time for any reason (including if you violate these Terms, as determined in our sole and absolute discretion) or no reason at all.</p>
+<p><strong>Survival.</strong> If we terminate your right to access the Site, these Terms will terminate and all rights you have to access the Site will immediately terminate. The following provisions will survive termination: Intellectual Property, Indemnification, Payment, Warranties and Disclaimers, Limitation of Liability, Disputes, and any and all others that by their sense and context are intended to survive the termination or expiration of the Agreement shall survive.</p>
+</div></details>
+<details class="sec" id="s218"><summary><span class="st">GENERAL TERMS</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p><strong>No Waiver; Severability.</strong> Our failure to exercise or enforce any right or provision of these Terms will not constitute a waiver of such right or provision, and our failure to exercise or enforce any right or remedy in these Terms does not waive that right or remedy. The provisions of these terms are intended to extend to the fullest extent permitted by law. No waiver of any term of these Terms will be binding unless in writing.</p>
+<p><strong>Statute of Limitations.</strong> You agree that regardless of any statute or law to the contrary, any claim or cause of action arising out of or related to use of our Site or these Terms must be filed within one (1) year after such claim or cause of action arose or be forever barred.</p>
+<p><strong>Applicable Law.</strong> These Terms will be construed in accordance with the laws of the United States of America and (to the extent not inconsistent with or preempted by federal law) the State of California and the parties irrevocably consent to bring any action to enforce these Terms before an arbitration panel or before a court of competent jurisdiction in Los Angeles County, California if seeking interim or preliminary relief or enforcement of an arbitration award.</p>
+<p>If any part of these Terms is determined to be invalid or unenforceable pursuant to applicable law, then the invalid or unenforceable provision will be deemed superseded by a valid, enforceable provision that most closely matches the intent of the original provision, and the remainder of the Terms shall continue in effect.</p>
+<p><strong>Headings.</strong> The provision titles in these Terms are for convenience only and have no legal or contractual effect. These Terms will not be construed against the drafter.</p>
+<p><strong>Notice.</strong> You hereby consent to receiving and transacting with us by electronic means. We may deliver notice to you by e-mail, posting a notice on the Site or any other method we choose and such notice will be effective on dispatch. If you give notice to us, it will be effective when received and you must use the following email address:</p>
+<p><a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a></p>
+<p><strong>Entire Agreement.</strong> These Terms (and all terms and conditions incorporated herein) constitute the entire agreement between you and LADW and govern your use of the Site and Services and supersede any prior agreements between you and LADW on the subject matter. You may also be subject to additional terms when you use certain LADW third party software, content, links, or websites. These Terms, and any rights or licenses granted hereunder, may not be assigned or delegated by you. These Terms, and any rights or licenses granted hereunder, may be assigned or delegated by LADW without restriction. These Terms bind and inure to the benefit of each party and the party’s successors and permitted assigns. These Terms may not be modified by an oral statement by a representative of LADW. No agency, partnership, joint venture or employee-employer relationship is intended or created by these Terms. You agree to comply with all applicable laws in your use of the Site and Services. You agree that any agreements made by and between you and us in electronic form are as legally binding as if made in physical written form.</p>
+<p><strong>Notice to California Users.</strong> Under California Civil Code Section 1789.3, California users are entitled to the following notice: The Site is provided by Holland Like The Country LLC, doing business as LA Design Week/end, 4438 Jasper St., Unit 1/2, Los Angeles, California 90032, telephone [Business Telephone Number], email <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a>. Most LADW programming is free to attend; where a ticket, registration, or Host participation fee applies, the price and any event-specific conditions are disclosed before purchase. To file a complaint regarding the Site or to receive further information regarding use of the Site, contact us at the address, telephone number, or email above. You may also contact the Complaint Assistance Unit of the Division of Consumer Services of the California Department of Consumer Affairs in writing at 1625 North Market Blvd., Suite N 112, Sacramento, California 95834, or by telephone at (800) 952-5210 or (916) 445-1254.</p>
+<p><strong>Notice to Users Outside the United States of America.</strong> The Site is controlled and offered by LADW from the United States of America. LADW makes no representations that the Site is appropriate for use in other locations. Those who access or use the Site from other locations do so at their own risk and are responsible for compliance with local law. You consent to the processing in the United States of America of information you provide to us.</p>
+</div></details>
+      <p class="lu">Last Updated: August 31, 2026</p>
+    </article>
+
+    <article class="doc" id="privacy" aria-labelledby="t-priv">
+      <h2 id="t-priv"><span class="sr">LA Design Week/end — </span>Privacy Policy</h2>
+<p>This policy describes how Holland Like The Country LLC, a California limited liability company doing business as LA Design Week/end (&quot;LADW,&quot; &quot;us,&quot; or &quot;we&quot;), collects, uses, and shares personal information through our website, registration and ticketing pages, applications and forms, newsletters, communications, transactions, and events. Hosts, venues, sponsors, and platforms that participate in LADW collect information under their own privacy policies; this policy describes LADW&#x27;s practices only and does not replace those separate notices.</p>
+<details class="sec" id="s247"><summary><span class="st">Types Of Information We Collect</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>The following provides examples of the type of information that we collect from you, how we use that information, and what our interest or legal basis is in using it.</p>
+<h4>Account Registration</h4>
+<p>We collect your name, email address, and contact information when you register for LADW programming, apply to participate as a Host or partner, sign up for our communications, or otherwise contact us.</p>
+<p>We have a legitimate interest in providing information to you to provide the Products and/or Services.</p>
+<h4>Subscriber Information</h4>
+<p>We collect the name, email and contact information, of our subscribers and their Company and possibly their employees with whom we may interact.</p>
+<p>We have a legitimate interest in contacting our subscribers and communicating with them concerning normal administration.</p>
+<h4>Cookies and first party tracking</h4>
+<p>We use cookies, pixels, tags, software development kits (SDKs), local storage, and similar technologies. “Cookies” are small pieces of information that a website stores on your device; “pixels” and “tags” are small pieces of code embedded in a web page or email that record that the page or message was loaded. We use these technologies to operate the website, keep you signed in, remember your preferences, secure your account, and measure how the website performs.</p>
+<p>We have a legitimate interest in making our website operate efficiently.</p>
+<p><strong>Your Cookie Choices.</strong> Where required by applicable law, we ask for your consent before setting non-essential cookies and similar technologies, and we do not treat closing a banner, scrolling, or continuing to browse as consent. You can accept or decline non-essential technologies, and change your choice at any time, using the cookie preference control available on our website. Declining is presented to you in the same number of steps and with the same prominence as accepting. Cookies that are strictly necessary to operate the website, keep you signed in, and secure your account cannot be declined through that control. Most browsers also allow you to block or delete cookies through their own settings, though doing so may cause parts of our website to stop working correctly.</p>
+<h4>Cookies and third party tracking</h4>
+<p>We participate in interest-based (behavior-based) advertising. This means third parties use cookies, pixels, SDKs, and similar technologies to collect information about your use of our website, and of other websites and applications, so that they can deliver advertising tailored to your interests. Some of this information is transmitted directly from your browser or device, and some may be sent from our servers to an advertising platform through a server-to-server or “conversions” interface, which can include identifiers such as a hashed email address used to match you to an existing account with that platform. Sharing information with advertising platforms in these ways may constitute a “sale” or “sharing” of personal information, or processing for “targeted advertising,” under certain state privacy laws. You may opt out as described in this policy.</p>
+<p>We have a legitimate interest in engaging in behavior-based advertising.</p>
+<p><strong>Advertising and Analytics Partners.</strong> We may use third-party advertising, measurement, and analytics tools on our website, emails, and registration pages, including services offered by major search, social media, advertising, and web-analytics platforms, and we may add, change, or remove those tools from time to time. These providers may set their own cookies and receive information including your IP address, device and browser characteristics, pages viewed, actions taken on our website, and — where we use a server-side conversions interface — a hashed version of your email address used to match you to an account you already hold with that provider. Each provider processes that information under its own privacy policy.</p>
+<p><strong>How to Opt Out of Interest-Based Advertising.</strong> You may opt out of the sale or sharing of your personal information and of processing for targeted advertising by: (a) transmitting a Global Privacy Control signal from your browser or extension, which we honor as described in this policy; (b) using the cookie preference controls available on our website; (c) contacting us at <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a>; or (d) using the industry opt-out tools offered by the Digital Advertising Alliance (optout.aboutads.info), the Network Advertising Initiative (optout.networkadvertising.org), and, for mobile applications, the AppChoices application. Opting out does not mean you will stop seeing advertising; it means the advertising you see will be less tailored to you. Because these opt-outs are stored in cookies or device settings, you will need to renew them if you clear cookies, change browsers, or use a different device.</p>
+<h4>Email Interconnectivity</h4>
+<p>If you receive email from us, we use certain tools to capture data related to when you open our message, click on any links or banners.</p>
+<p>We have a legitimate interest in understanding how you interact with our communications to you.</p>
+<h4>Feedback/Support</h4>
+<p>If you provide us feedback or contact us for support we will collect your name and e-mail address, as well as any other content that you send to us, in order to reply.</p>
+<p>We have a legitimate interest in receiving, and acting upon, your feedback or issues.</p>
+<h4>Mailing List</h4>
+<p>When you sign up for one of our mailing lists we collect your email address or postal address.</p>
+<p>We have a legitimate interest in sharing information about our organization.</p>
+<p><strong>Text Messages.</strong> If you provide your mobile telephone number and agree to receive text messages from us, we will use it to send you the categories of messages you agreed to receive, which may include transactional messages about your account or purchase and, where you have separately agreed, marketing messages. Your consent to receive marketing text messages is given to us alone and is not a condition of any purchase. Message and data rates may apply, and message frequency varies. You may opt out at any time by replying STOP to any message or by contacting us at <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a>, and you may reply HELP for assistance. We do not sell, rent, or share mobile telephone numbers or text-messaging consent with third parties or affiliates for their own marketing purposes, and mobile opt-in data is excluded from any information we share for marketing purposes.</p>
+<h4>Mobile Devices</h4>
+<p>We collect information from your mobile device such as unique identifying information broadcast from your device when visiting our website.</p>
+<p>We have a legitimate interest in identifying unique visitors, and in understanding how users interact with us on their mobile devices.</p>
+<h4>Payments</h4>
+<p>When you pay for a ticket or a Host participation fee, we collect your name, billing contact information, email address, telephone number, and the amount, date, type, and status of the payment. Payment card and bank account information is collected and processed by our registration platform and its payment processor; we do not receive or store full payment card numbers.</p>
+<p>We use your information to perform our contract to provide you with our Products and/or Services.</p>
+<h4>Website interactions</h4>
+<p>We use technology to monitor how you interact with our website. This may include which links you click on, or information that you type into our online forms.  This may also include information about your device or browser.</p>
+<p>We have a legitimate interest in understanding how you interact with our website to better improve it, and to understand your preferences and interests in order to select offerings that you might find most useful.  We also have a legitimate interest in detecting and preventing fraud.</p>
+<h4>Web logs</h4>
+<p>We collect information, including your browser type, operating system, Internet Protocol (IP) address (a number that is automatically assigned to a computer when the Internet is used), domain name, click-activity, referring website, and/or a date/time stamp for visitors.</p>
+<p>We have a legitimate interest in monitoring our networks and the visitors to our website.  Among other things, it helps us understand which of our services is the most popular.</p>
+<p>In addition to the information that we collect from you directly, we may also receive information about you from other sources, including third parties, partners, our affiliates, or publicly available sources.</p>
+<p><strong>Event Registration and Ticketing.</strong> We use a third-party registration and ticketing platform (currently Luma) for RSVPs, ticket sales, and Host applications. That platform collects the information shown on the registration form — which may include your name, email address, telephone number, organization, job title, the events you select, and your answers to questions we ask — and provides it to us together with registration and attendance reporting. The platform and its payment processor handle payment card information; we do not receive or store full payment card numbers. Your use of that platform is also governed by its own terms and privacy policy.</p>
+<p><strong>Memberships and Direct Support.</strong> Memberships, subscriptions, and direct support are handled through a third-party membership platform (currently Patreon). Through that platform we receive your name, the email address and any profile information you make available to us, your membership tier and status, the amount and date of your payments, and any messages you send us there. The platform and its payment processor handle payment card and bank account information; we do not receive or store full payment card numbers. Your membership is also governed by that platform&#x27;s own terms and privacy policy, and it collects and uses information about you under that policy independently of us.</p>
+<p><strong>Host, Partner, Sponsor, and Vendor Applications.</strong> If you apply to participate in LADW, we collect your name, business name, contact details, location and premises information, event description, images, logos, links, insurance and permit information, and related correspondence, and we use it to review your application, administer your participation, publish your listing, and promote the event.</p>
+<p><strong>Information Published in Public Listings.</strong> Information you submit for a public listing — including business or host name, event description, venue address, schedule, website and social links, images, and any contact details you designate for publication — is published on our website, schedule, map, and promotional materials and is publicly accessible.</p>
+<p><strong>Event Photography and Media.</strong> We and our authorized photographers, videographers, media partners, Hosts, and sponsors photograph, film, and record LADW programming, and we collect and use the resulting images, video, and audio for editorial, archival, documentary, and promotional purposes as described in our Terms of Use.</p>
+<p><strong>Information From Hosts and Partners.</strong> We receive information from Hosts, venues, sponsors, referral partners, and publicly available sources, including attendance and engagement reporting, sign-ups collected at participating locations, and interactions with partner programming.</p>
+<p><strong>Hosts and Venues Collect Their Own Information.</strong> Hosts, venues, and sponsors may collect information directly from you at their locations or through their own forms, sign-up sheets, waivers, and activations, under their own privacy policies. We do not control those practices, and we do not provide attendee contact lists to a sponsor or Host merely because it participates in or sponsors LADW.</p>
+</div></details>
+<details class="sec" id="s320"><summary><span class="st">Use and Processing of Information</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>In addition to the purposes and uses described above, we use information in the following ways:</p>
+<ul><li>To identify you when you visit our website.</li><li>To provide services.</li><li>To improve our service offerings.</li><li>To process payments, fulfill orders, and administer your purchases.</li><li>To conduct analytics.</li><li>To respond to inquiries related to support, employment opportunities, or other requests.</li><li>To send promotional materials, including information relating to our services or promotions.</li><li>For internal administrative purposes, as well as to manage our relationships.</li></ul>
+<p>Although the sections above describe our primary purpose in collecting your information, in many situations we have more than one purpose. For example, if you complete a purchase we collect your information to perform our contract with you, but we also retain your information because we have a legitimate interest in maintaining it after the purchase is complete so that we can respond quickly to any questions about your order. As a result, our collection and processing of your information is based, in different contexts, upon your consent, our need to perform a contract, our obligations under law, and/or our legitimate interest in conducting our business.</p>
+</div></details>
+<details class="sec" id="s334"><summary><span class="st">Sharing of Information</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>In addition to the specific situations discussed elsewhere in this policy, we disclose information in the following situations:</p>
+<ul><li><strong>Affiliates and Acquisitions.</strong> We may share information with our affiliates (e.g., parent organization, sister organization, joint ventures, or other organizations under common control).  If another organization acquires, or plans to acquire, our Company, operations, or our assets, we will also share information with that organization, including at the negotiation stage.</li><li><strong>Other Disclosures with Your Consent.</strong> We may ask if you would like us to share your information with other unaffiliated third parties who are not described elsewhere in this policy.</li><li><strong>Other Disclosures without Your Consent.</strong> We may disclose information in response to subpoenas, warrants, or court orders, or in connection with any legal process, or to comply with relevant laws.  We may also share your information in order to establish or exercise our rights, to defend against a legal claim, to investigate, prevent, or take action regarding possible illegal activities, suspected fraud, safety of person or property, or a violation of our policies, or to comply with your request for the provision of services by a third party intermediary.</li><li><strong>Service Providers.</strong> We share your information with service providers.  Among other things service providers help us to administer our website, conduct surveys, provide technical support, process payments, and assist in the fulfillment of Services.</li></ul>
+</div></details>
+<details class="sec" id="s342"><summary><span class="st">Your Choices</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>You can make the following choices regarding your personal information:</p>
+<ul><li><strong>Access to Your Personal Information.</strong> You may request access to your personal information by contacting us at the address described below. If required by law, upon request, we will grant you reasonable access to the personal information that we have about you.   Note that residents of certain states may be entitled to ask us for a notice describing what categories of personal information (if any) we share with third parties or affiliates for direct marketing.</li><li><strong>Changes to Your Personal Information.</strong> We rely on you to update and correct your personal information. Note that we may keep historical information in our backup files as permitted by law.  If our website does not permit you to update or correct certain information contact us at the address described below.</li><li><strong>Deletion of Your Personal Information.</strong> Typically we retain your personal information for the period necessary to fulfill the purposes outlined in this policy, unless a longer retention period is required or permitted by law.  You may, however, request information about how long we keep a specific type of information, or request that we delete your personal information by contacting us at the address described below.  If required by law we will grant a request to delete information, but you should note that in many situations we must keep your personal information to comply with our legal obligations, resolve disputes, enforce our agreements, or for another one of our business purposes.</li><li><strong>Objection to Certain Processing.</strong> You may object to our use of your personal information by contacting us at the address described below.</li><li><strong>Online Tracking and Opt-Out Preference Signals.</strong> Our website does not respond to legacy “Do Not Track” browser signals, for which no common industry standard was ever adopted. We do treat a Global Privacy Control (GPC) signal, and any other opt-out preference signal recognized under applicable law, as a valid request to opt out of the sale or sharing of personal information and of processing for targeted advertising, applied to the browser or device transmitting it. Where required by applicable law, we will display confirmation that the signal has been processed. If you are signed in to an account when the signal is transmitted, we will also apply your choice to that account.</li><li><strong>Revocation of Consent.</strong> If you revoke your consent for the processing of personal information then we may no longer be able to provide you services. In some cases, we may limit or deny your request to revoke consent if the law permits or requires us to do so, or if we are unable to adequately verify your identity. You may revoke consent to processing (where such processing is based upon consent) by contacting us at the address described below.</li><li><strong>How We Verify and Respond to Requests.</strong> To protect your information, we will take reasonable steps to verify your identity before acting on a request, which may include asking you to confirm information already in our records or to respond from the email address associated with your account. We will not require you to create an account solely in order to make a request. An authorized agent may submit a request on your behalf with proof of authorization, and we may require you to verify your identity directly with us. We will respond within the time required by applicable law. If we decline your request, our response will explain why and, where applicable law provides an appeal right, how to appeal that decision. If we deny an appeal, you may contact your state attorney general.</li></ul>
+</div></details>
+<details class="sec" id="s353"><summary><span class="st">How We Protect Personal Information</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>No method of transmission over the Internet, or method of electronic storage, is fully secure. While we use reasonable efforts to protect your personal information from unauthorized access, use, or disclosure, we cannot guarantee the security of your personal information. In the event that we are required by law to inform you of a breach to your personal information we may notify you electronically, in writing, or by telephone, if permitted to do so by law.</p>
+<p>Our website does not offer password-protected accounts. If you create an account with our registration platform or another third-party service in connection with LADW, you are responsible for maintaining the confidentiality of your credentials and for activity that occurs under your account, and that service&#x27;s own security practices and privacy policy apply.</p>
+</div></details>
+<details class="sec" id="s359"><summary><span class="st">How Long We Keep Personal Information</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>We retain personal information only for as long as reasonably necessary for the purposes described in this policy. We apply the following general criteria to determine how long we keep each category of information:</p>
+<p><strong>Account and Customer Records.</strong> Retained for the life of your account or purchase relationship and for seven (7) years afterward, in order to administer the relationship, resolve disputes, and satisfy tax, accounting, and recordkeeping obligations.</p>
+<p><strong>Payment and Transaction Records.</strong> Retained for seven (7) years from the date of the transaction to satisfy tax and financial recordkeeping requirements. We do not store complete payment card numbers; those are handled by our payment processor.</p>
+<p><strong>Marketing and Mailing List Data.</strong> Retained until you unsubscribe or ask us to delete it, and thereafter only as needed to honor your choice — for example, keeping your email address on a suppression list.</p>
+<p><strong>Website, Analytics, and Advertising Data.</strong> Retained for twenty-four (24) months from collection, or for the retention period set by the applicable analytics or advertising provider, whichever is shorter.</p>
+<p><strong>Support and Correspondence.</strong> Retained for three (3) years after the matter is closed.</p>
+<p><strong>Backups and Legal Holds.</strong> Information may persist in routine backups for a limited period after deletion from active systems. Where information is subject to a litigation hold, regulatory inquiry, or other legal obligation, we retain it until that obligation ends, notwithstanding the periods above.</p>
+</div></details>
+<details class="sec" id="s375"><summary><span class="st">Sensitive Personal Information</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>Some information we collect may be treated as “sensitive personal information” or “sensitive data” under applicable state privacy laws. Depending on the Products and/or Services you use, this may include account log-in credentials, a financial account number in combination with a required security or access code, precise geolocation, or the contents of your communications with us where we are not the intended recipient.</p>
+<p>We collect and use sensitive personal information only as reasonably necessary to provide the Products and/or Services you have requested, to secure your account, to detect and prevent fraud and unlawful activity, and for other purposes for which applicable law provides no right to limit. We do not use or disclose sensitive personal information for the purpose of inferring characteristics about you, and we do not sell it or share it for cross-context behavioral advertising.</p>
+<p>Where applicable law requires your consent before we process sensitive data, we will obtain that consent first. You may ask us to limit our use of sensitive personal information, or withdraw a consent you previously gave, by contacting us using the details below.</p>
+</div></details>
+<details class="sec" id="s383"><summary><span class="st">Categories of Personal Information We Collect</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>The following table summarizes, for the twelve (12) months preceding the date of this policy, the categories of personal information we collect, the purposes for which we collect them, the categories of third parties to whom we disclose them, and whether we sell them or share them for cross-context behavioral advertising. The categories used are those set out in the California Consumer Privacy Act. We do not sell personal information for money.</p>
+<h4>Identifiers</h4>
+<p class="kv"><strong>Examples:</strong> Name, email address, telephone number, postal address, organization, IP address, cookie and device identifiers.</p>
+<p class="kv"><strong>Purpose:</strong> Administer registrations and Host applications; communicate with you; marketing; security and fraud prevention.</p>
+<p class="kv"><strong>Disclosed to:</strong> Registration and ticketing platform; email, hosting, and analytics providers; advertising partners for online identifiers only; Hosts and venues as needed to administer an event; professional advisers.</p>
+<p class="kv"><strong>Sold or shared:</strong> Not sold. Online identifiers may be shared for targeted advertising.</p>
+<h4>Customer Records</h4>
+<p class="kv"><strong>Examples:</strong> Name, business name, billing contact, transaction amount, date, and status.</p>
+<p class="kv"><strong>Purpose:</strong> Process registrations and participation fees; maintain records; perform tax and accounting functions.</p>
+<p class="kv"><strong>Disclosed to:</strong> Payment processor; registration platform; accountants and professional advisers.</p>
+<p class="kv"><strong>Sold or shared:</strong> No.</p>
+<h4>Commercial Information</h4>
+<p class="kv"><strong>Examples:</strong> Events selected or attended; registration and purchase history; Host tier purchased.</p>
+<p class="kv"><strong>Purpose:</strong> Administer and improve programming; measure attendance; perform analytics.</p>
+<p class="kv"><strong>Disclosed to:</strong> Registration platform; analytics providers; advertising partners.</p>
+<p class="kv"><strong>Sold or shared:</strong> Not sold. May be shared for targeted advertising.</p>
+<h4>Internet or Network Activity</h4>
+<p class="kv"><strong>Examples:</strong> Pages viewed on our website; referring pages; interactions with our website, emails, and advertisements.</p>
+<p class="kv"><strong>Purpose:</strong> Operate and improve the website; measure engagement; advertising.</p>
+<p class="kv"><strong>Disclosed to:</strong> Hosting, email, and analytics providers; advertising partners.</p>
+<p class="kv"><strong>Sold or shared:</strong> Not sold. May be shared for targeted advertising.</p>
+<h4>Geolocation Data</h4>
+<p class="kv"><strong>Examples:</strong> Approximate location derived from an IP address.</p>
+<p class="kv"><strong>Purpose:</strong> Security; fraud prevention; regional content and programming.</p>
+<p class="kv"><strong>Disclosed to:</strong> Hosting and analytics providers.</p>
+<p class="kv"><strong>Sold or shared:</strong> No.</p>
+<h4>Audio, Electronic, or Visual Information</h4>
+<p class="kv"><strong>Examples:</strong> Photographs, video, and audio captured at LAD/W programming; images and video submitted for a listing.</p>
+<p class="kv"><strong>Purpose:</strong> Editorial, archival, documentary, and promotional coverage of LAD/W; publication of listings.</p>
+<p class="kv"><strong>Disclosed to:</strong> Photographers and media partners; hosting and social platforms; the public when published.</p>
+<p class="kv"><strong>Sold or shared:</strong> No.</p>
+<h4>Professional or Employment Information</h4>
+<p class="kv"><strong>Examples:</strong> Business name, job title, industry, professional interests, and premises information you provide.</p>
+<p class="kv"><strong>Purpose:</strong> Review applications; administer participation; tailor programming.</p>
+<p class="kv"><strong>Disclosed to:</strong> Registration platform and professional advisers.</p>
+<p class="kv"><strong>Sold or shared:</strong> No.</p>
+<h4>Inferences</h4>
+<p class="kv"><strong>Examples:</strong> Audience preferences and interests drawn from the information described above.</p>
+<p class="kv"><strong>Purpose:</strong> Program planning; marketing; analytics.</p>
+<p class="kv"><strong>Disclosed to:</strong> Analytics providers and advertising partners.</p>
+<p class="kv"><strong>Sold or shared:</strong> Not sold. May be shared for targeted advertising.</p>
+<p>We collect these categories from the sources described in this policy, including directly from you, automatically from your device, and from Hosts, partners, platforms, and publicly available sources. We retain each category for the periods described in the retention section of this policy.</p>
+</div></details>
+<details class="sec" id="s471"><summary><span class="st">Your State Privacy Rights</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>A number of U.S. states have comprehensive privacy laws that give their residents rights over personal information. Most of those laws, including the California Consumer Privacy Act, apply only to businesses that meet revenue or data-volume thresholds. LADW does not currently meet those thresholds and is not, at present, a covered business under them. We describe our practices here so that you can make informed choices, and we honor the requests described below as a matter of practice whether or not we are legally required to do so.</p>
+<p>Whether or not a state privacy law covers us, you may ask us to: confirm whether we hold personal information about you and provide access to it; correct inaccurate personal information; delete personal information; provide a portable copy of information you gave us; opt you out of targeted advertising and of any sale or sharing of your personal information; and limit our use of sensitive personal information. To make a request, email us at <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a> with enough detail for us to identify the information at issue. We will take reasonable steps to verify your identity before responding, and an authorized agent may submit a request on your behalf with proof of authorization. Some information may be exempt from a request, including information we must retain for legal, security, transactional, or recordkeeping purposes. We will not unlawfully discriminate against you for exercising a privacy right.</p>
+<p>If we decline a request in whole or in part, you may ask us to reconsider by replying to our response. Where a state privacy law that covers us provides a right of appeal, we will respond within the period that law requires and will tell you how to contact the applicable state attorney general.</p>
+<p>California Civil Code Section 1798.83 permits California residents to request information about our disclosure of personal information to third parties for those third parties&#x27; own direct marketing purposes. We do not disclose personal information to third parties for their own direct marketing purposes.</p>
+<p>If our operations change such that a state privacy law applies to us, we will update this policy and provide the notices, rights, and choices that law requires.</p>
+</div></details>
+<details class="sec" id="s483"><summary><span class="st">Children’s Privacy</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>We do not intentionally collect personal information from children under the age of 13, and our Products and/or Services are not directed to children under 13. If you are under the age of 13, you may view our website, but you should not make a purchase, register, or submit personal information to us. We do not knowingly sell or share the personal information of consumers under the age of 16. We do not process the personal information of a consumer we know to be at least 13 and under 16 for purposes of targeted advertising, sale, or profiling without that consumer’s affirmative authorization, and we do not do so for a consumer we know to be under 13 without authorization from a parent or guardian. If you believe we have collected information from a child or teen, please contact us at <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a> so that we can take appropriate action.</p>
+<p>LADW events may be open to children, but our website and registration pages are directed to a general audience and are not designed to collect personal information directly from children. A parent or legal guardian should register a child where registration is required. If you believe a child under 13 has provided personal information directly to us without appropriate consent, contact us at <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a> so that we can review and delete it where required.</p>
+</div></details>
+<details class="sec" id="s489"><summary><span class="st">Users Outside the United States</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>If you are a non-U.S. user of the Site, by visiting the Site and providing us with data, you understand and agree that the data you provide to us may be processed for the purposes listed in this Policy. You also understand and agree that the data you provide to us may be processed in the United States. U.S. laws regarding the processing of data may be less stringent than the laws of your country. By providing your data, you consent to this processing.</p>
+<p>Our Products and/or Services are directed to, offered to, and intended for residents of the United States. We do not target, market to, or knowingly offer the Products and/or Services to individuals located in the European Economic Area, the United Kingdom, or Switzerland, we do not monitor the behavior of individuals located in those jurisdictions, and we do not accept orders placed from them. We do not intend, by operating a website accessible worldwide, to subject ourselves to the laws of any jurisdiction other than the United States.</p>
+<p>If you are located in the European Economic Area, the United Kingdom, or Switzerland and you nonetheless choose to contact us or use the Products and/or Services, you do so on your own initiative, and you understand that your information will be transferred to and processed in the United States. If you believe we hold personal data about you and you wish to access, correct, or delete it, contact us at <a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a> and we will respond to your request.</p>
+</div></details>
+<details class="sec" id="s497"><summary><span class="st">Miscellaneous</span><span class="pm" aria-hidden="true"></span></summary><div class="sb">
+<p>The following additional information relates to our privacy practices:</p>
+<ul><li><strong>Transmission of Information to Other Countries.</strong> As a company located in the United States, we process personal information in the United States.  If you provide your personal information to us your information will be processed in the United States where privacy laws may be less stringent than the laws in your country.  By submitting your personal information to us you agree to the transfer, storage and processing of your information in a country other than your country of residence including the United States.</li><li><strong>Third Party Applications/Websites.</strong> We have no control over the privacy practices of websites or applications that we do not own.</li><li><strong>Changes to This Privacy Policy.</strong> We may change our privacy policy and practices over time. To the extent that our policy changes in a material way, the policy that was in place at the time that you submitted personal information to us will generally govern that information unless we receive your consent to the new privacy policy. We review this policy at least once every twelve (12) months and update the “Last Updated” date below whenever it changes.</li><li><strong>Contact Information.</strong> If you have any questions, comments, or complaints concerning our privacy practices, or if you would like to make a privacy request, contact us at Holland Like The Country LLC, doing business as LA Design Week/end, 4438 Jasper St., Unit 1/2, Los Angeles, California 90032, or by email at the address below. We will attempt to respond to your request and to provide you with additional privacy-related information.</li></ul>
+<p><a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a></p>
+</div></details>
+      <p class="lu">Last Updated: August 31, 2026</p>
+    </article>
+  </main>
+  <footer class="sitefoot"><nav aria-label="Site information"><ul><li><a href="../terms-privacy/" aria-current="page">Privacy &amp; Terms</a></li><li><a href="../code-of-conduct/">Code of Conduct</a></li><li><a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a></li><li><a href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a></li></ul></nav></footer>
+  <div class="sr" id="status" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  /* open/close every section; jump links and in-page search open the section they land in */
+  const secs = [...document.querySelectorAll('details.sec')], btn = document.getElementById('allBtn');
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-pressed') !== 'true';
+    secs.forEach(d => d.open = open);
+    btn.setAttribute('aria-pressed', String(open));
+    btn.textContent = open ? 'Close all sections' : 'Open all sections';
+  });
+  window.addEventListener('beforeprint', () => secs.forEach(d => d.open = true));
+})();
+</script>
+<script>
+(function(){
+  const rv = {hidden: true}; function closeReveal(){}     // the shared header code below looks for these
+
+  /* ---------- side links: same height as on the homepage ---------- */
+  // homepage: halfway between the top line (~44px) and the top of the full-size logo (centered at 40% / 36% on phones)
+  function placeSides(){
+    const W = window.innerWidth, H = window.innerHeight;
+    const logoW = Math.min(W * 0.8, 760), logoH = logoW * 0.2006;   // logo aspect
+    const logoTop = H * (W <= 600 ? 0.36 : 0.40) - logoH / 2;
+    const y = (44 + logoTop) / 2;
+    document.getElementById('sideContact').style.top = y + 'px';
+    document.getElementById('sideIg').style.top = y + 'px';
+  }
+
+  /* ---------- ballpoint ink ---------- */
+  const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  let seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  // a loose, slightly overshooting loop, like a pen circling something
+  function inkLoop(w, h, s0, o = {}){
+    seed = s0;
+    const cx = w / 2, cy = h / 2, rx = w / 2 - 3, ry = h / 2 - 3;
+    const amp = o.amp ?? 1, drift = o.drift ?? 0.9;
+    const turns = o.turns ?? 1.16, steps = 140, start = -2.5 + rnd() * .3, tilt = o.tilt ?? -0.08;
+    let d = '';
+    for (let i = 0; i <= steps; i++){
+      const t = i / steps, ang = start + t * turns * Math.PI * 2;
+      const wob = 1 + (Math.sin(t * 9 + 1.3) * 0.03 + Math.sin(t * 23) * 0.01 + (rnd() - .5) * 0.006) * amp + (t > .86 ? (t - .86) * drift : 0);
+      const x = Math.cos(ang) * rx * wob, y = Math.sin(ang) * ry * wob;
+      d += (i ? 'L' : 'M') + (cx + x * Math.cos(tilt) - y * Math.sin(tilt)).toFixed(1) + ' ' + (cy + x * Math.sin(tilt) + y * Math.cos(tilt)).toFixed(1);
+    }
+    return d;
+  }
+  function inkSvg(w, h, s0, weight, o){
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const d = inkLoop(w, h, s0, o);
+    // two passes: a main stroke and a faint second line, like a pen pressing unevenly
+    [[weight, .92], [weight * .5, .35]].forEach(([sw, op], k) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('stroke-width', sw); p.setAttribute('opacity', op);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--ink)');
+      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+      if (k) p.setAttribute('transform', 'translate(0.8 0.6)');
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  function drawIn(svg, dur, delay){
+    if (CALM) return;
+    svg.querySelectorAll('path').forEach(p => {
+      const L = p.getTotalLength();
+      p.style.transition = 'none'; p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      p.getBoundingClientRect();
+      p.style.transition = `stroke-dashoffset ${dur}s cubic-bezier(.6,.1,.3,1) ${delay}s`;
+      p.style.strokeDashoffset = 0;
+    });
+  }
+  // circle the current page in the desktop bar
+  function navCircle(){
+    document.querySelectorAll('svg.ink').forEach(n => n.remove());
+    const a = document.querySelector('header nav a[aria-current="page"]');
+    if (!a) return;
+    const r = a.getBoundingClientRect();
+    if (!r.width) return;                       // bar hidden (phones)
+    const pad = 14, w = r.width + pad * 2 + 10, h = r.height + pad * 2;
+    const svg = inkSvg(w, h, 7, 1.5); svg.classList.add('ink');
+    svg.style.position = 'absolute';
+    svg.style.left = (r.left + window.scrollX - pad - 5) + 'px';
+    svg.style.top = (r.top + window.scrollY - pad) + 'px';
+    document.body.appendChild(svg);
+    drawIn(svg, .7, .25);
+  }
+
+  /* ---------- phone menu: a hand-drawn circle with the links stacked inside ---------- */
+  const menu = document.getElementById('menu'), disc = document.getElementById('disc'), burger = document.getElementById('burger');
+  function openMenu(){
+    menu.hidden = false;
+    disc.querySelectorAll(':scope > svg, .cur').forEach(n => n.remove());
+    const D = disc.offsetWidth;                // layout size (ignores the pop-in scale)
+    const ring = inkSvg(D + 12, D + 12, 19, 2, {amp: .35, drift: .25, tilt: 0, turns: 1.08}); ring.classList.add('ring'); disc.prepend(ring);
+    // small loop around the page you're on
+    const cur = disc.querySelector('a[aria-current="page"]');
+    if (cur){
+      const ul = cur.closest('ul');
+      const x = ul.offsetLeft + cur.offsetLeft, y = ul.offsetTop + cur.offsetTop;
+      const w = cur.offsetWidth + 22, h = cur.offsetHeight + 14;
+      const s2 = inkSvg(w, h, 7, 1.4); s2.classList.add('cur');
+      Object.assign(s2.style, {position:'absolute', left:(x - 11) + 'px', top:(y - 7) + 'px', pointerEvents:'none', overflow:'visible'});
+      disc.appendChild(s2);
+      drawIn(s2, .45, .55);
+    }
+    requestAnimationFrame(() => menu.classList.add('on'));
+    drawIn(ring, .75, .05);
+    burger.setAttribute('aria-expanded', 'true');
+    disc.querySelector('a').focus({preventScroll: true});
+  }
+  function closeMenu(){
+    menu.classList.remove('on');
+    burger.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { menu.hidden = true; }, CALM ? 0 : 250);
+    burger.focus({preventScroll: true});
+  }
+  burger.addEventListener('click', openMenu);
+  document.getElementById('menuClose').addEventListener('click', closeMenu);
+  menu.addEventListener('click', e => { if (e.target === menu) closeMenu(); });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if (!rv.hidden){ closeReveal(); return; }
+      if (!menu.hidden) closeMenu();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const box = !rv.hidden ? rv : (!menu.hidden ? menu : null);
+    if (!box) return;
+    const f = [...box.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+
+  function layout(){ placeSides(); navCircle(); }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 100); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
+  window.addEventListener('load', layout);
+
+})();
+</script>
+</body>
+</html>

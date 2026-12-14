@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Press — Los Angeles Design Week/End</title>
+<link rel="preload" href="../fonts/biro.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"Biro Script";font-weight:400;font-display:block;src:url("../fonts/biro.woff2") format("woff2")}
+  @font-face{font-family:"NHG Display Bold";font-weight:700;font-display:swap;
+    src:url("../fonts/NHaasGroteskDSPro-75Bd.woff2") format("woff2"),local("NeueHaasGroteskDisp Pro Bd"),local("NHaasGroteskDSPro-75Bd"),local("Neue Haas Grotesk Display Pro Bold")}
+  :root{
+    --display:"NHG Display Bold","Neue Haas Grotesk Display Pro","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --text:"Neue Haas Grotesk Display Pro","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --ink:#141414;           /* ballpoint / biro black */
+    --rule:#000;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--paper:#F0D05E}
+  html{background:var(--paper)}
+  body{font-family:var(--text);color:#000;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+
+  /* ---------- skip link (keyboard only) ---------- */
+  .skip{position:absolute;left:12px;top:12px;z-index:20;background:#000;color:#F0D05E;padding:10px 14px;font-size:13px;
+    letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transform:translateY(-200%)}
+  .skip:focus{transform:none}
+  :focus-visible{outline:3px solid #000;outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- side links: same spot as the homepage ---------- */
+  .side{position:fixed;z-index:5;color:#000;text-decoration:none;white-space:nowrap;writing-mode:vertical-rl;
+    font-family:var(--text);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:0 6px}
+  .side::after{content:"";position:absolute;inset:-10px -8px}
+  .side:hover{text-decoration:underline;text-underline-offset:3px}
+  .side.l{left:14px;transform:translateY(-50%) rotate(180deg)}
+  .side.r{right:14px;transform:translateY(-50%)}
+
+  /* ---------- header: half-size logo, nav flanking ---------- */
+  /* one graphic bar: heavy rule on top, hairline below, logo in the middle */
+  header{margin:22px 56px 0;padding:16px 0;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:0}
+  .logo{display:block;width:min(26vw,380px)}
+  .logo img{display:block;width:100%;height:auto}
+  nav ul{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,2vw,28px)}
+  /* both sides spaced evenly: sun → logo on the left, logo → edge on the right */
+  nav.left ul::after{content:"";width:0}
+  nav.right ul::before{content:"";width:0}
+  nav.right ul::after{content:"";width:30px}    /* a sun-sized space, so the right mirrors the left */
+  nav a{position:relative;display:inline-block;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;text-decoration:none;padding:6px 2px}
+  nav a::after{content:"";position:absolute;inset:-10px -8px}
+  nav a:hover{text-decoration:underline;text-underline-offset:3px}
+  nav a[aria-current="page"]:hover{text-decoration:none}
+  .br{display:none}
+  /* ---------- phone bar + circle menu ---------- */
+  .mbar{display:none;grid-template-columns:44px 1fr 44px;align-items:center;margin:18px 40px 0;gap:8px}
+  .mbar .sun{width:24px}
+  .mbar .logo{justify-self:center;width:min(56vw,250px)}
+  .burger{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;justify-self:end}
+  .burger svg{width:26px;height:14px;overflow:visible}
+  .burger path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .menu{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(240,208,94,.9);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease}
+  .menu.on{opacity:1}
+  .menu[hidden]{display:none}
+  .disc{position:relative;width:min(84vw,360px);aspect-ratio:1;border-radius:50%;background:var(--paper);display:grid;place-items:center;
+    transform:scale(.92);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .menu.on .disc{transform:none}
+  .disc > svg.ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);overflow:visible;pointer-events:none}
+  .disc svg path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+  .disc ul{list-style:none;text-align:center;position:relative;margin:0}
+  .disc li{margin:2px 0}
+  .disc a{position:relative;display:inline-block;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.06em;
+    text-transform:uppercase;text-decoration:none;padding:5px 10px}
+  .disc .x{all:unset;cursor:pointer;position:absolute;right:17%;top:17%;width:36px;height:36px;display:grid;place-items:center}
+  .disc .x svg{width:16px;height:16px}
+  .disc .x path{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .sun{display:block;width:30px;height:auto;transition:transform .6s ease}
+  .sun-link:hover .sun{transform:rotate(40deg)}
+  /* hand-drawn circle around the current page */
+  .ink{position:absolute;pointer-events:none;overflow:visible}
+  .ink path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- page body ---------- */
+  main{max-width:1180px;margin:0 auto;padding:70px 64px 90px}
+  .kicker{font-family:"Biro Script","Bradley Hand",cursive;font-size:25px;line-height:1;color:var(--ink);transform:rotate(-2deg);transform-origin:center bottom;display:block;text-align:center;white-space:nowrap;margin-bottom:-4px}
+  .head{width:fit-content;margin:0 auto 10px}
+  .head h1{font-family:var(--display);font-weight:700;font-size:clamp(52px,8vw,100px);line-height:.86;letter-spacing:-.01em;text-transform:uppercase;margin-top:10px;white-space:nowrap}
+  .hint{text-align:center;font-family:"Biro Script","Bradley Hand",cursive;font-size:22px;color:var(--ink);margin-bottom:22px;transform:rotate(-1deg)}
+
+  /* ---------- the kiosk ---------- */
+  .kiosk{position:relative;margin:0 auto;max-width:980px}
+  .kiosk svg.draw{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+  .kiosk svg.draw path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+  .kiosk svg.draw path.fill{fill:#FFF23A;stroke:none}
+  .kiosk .sign{position:absolute;display:grid;place-items:center;font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);
+    line-height:1;white-space:nowrap;transform:rotate(-1.5deg);pointer-events:none}
+  .racks{list-style:none;margin:0;padding:0}
+  .mag{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--ink);
+    padding:16px 10px;box-shadow:inset 0 0 0 1.5px #000;transform:rotate(var(--r,0deg));transform-origin:50% 100%;
+    transition:transform .25s cubic-bezier(.2,1.3,.4,1),box-shadow .2s}
+  .mag::before{content:"";position:absolute;left:8%;right:8%;top:6%;height:1.5px;background:#000;opacity:.75}
+  .mag::after{content:"";position:absolute;left:8%;width:34%;bottom:7%;height:1.5px;background:#000;opacity:.45}
+  .mag span.t{display:block;flex:0 0 100%;width:100%;min-width:0;font-family:"Biro Script","Bradley Hand",cursive;line-height:1.02;transform:rotate(-3deg);overflow-wrap:normal;word-break:keep-all;hyphens:none}
+  .mag:hover,.mag:focus-visible{transform:translateY(-14px) rotate(0deg);box-shadow:inset 0 0 0 1.5px #000,6px 8px 0 rgba(0,0,0,.14);z-index:5;outline:none}
+  .mag:focus-visible span.t{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+  .credit{text-align:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-top:28px}
+  @media (prefers-reduced-motion: reduce){ .mag{transition:none} }
+
+  /* ---------- phones ---------- */
+  @media (max-width:820px){
+    header{display:none}
+    .mbar{display:grid}
+    main{padding:56px 56px 64px}
+    .head .kicker{font-size:21px}
+    .head h1{font-size:44px}
+    .hint{font-size:20px;margin-bottom:14px}
+  }
+  @media (max-width:420px){ main{padding-left:50px;padding-right:50px} }
+
+  /* ---------- footer: privacy, conduct, contact ---------- */
+  .sitefoot{text-align:center;padding:26px 56px 30px;font-family:var(--text,"Helvetica Neue",Helvetica,Arial,sans-serif);font-size:11px;letter-spacing:.08em;text-transform:uppercase;flex:none}
+  .sitefoot ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin:0;padding:0}
+  .sitefoot li+li::before{content:"·";margin:0 10px;opacity:.7}
+  .sitefoot a{color:inherit;text-decoration:none}
+  .sitefoot a:hover,.sitefoot a[aria-current="page"]{text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the press</a>
+
+  <nav aria-label="Contact and Instagram">
+    <a class="side l" id="sideContact" href="mailto:howdy@ladesignweekend.com">Contact<span class="sr">: email howdy@ladesignweekend.com</span></a>
+    <a class="side r" id="sideIg" href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a>
+  </nav>
+
+  <header>
+    <nav class="left" aria-label="Main">
+      <ul>
+        <li><a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a></li>
+        <li><a href="../about/">About</a></li>
+        <li><a href="../partners/">Partners</a></li>
+        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+      </ul>
+    </nav>
+    <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
+    <nav class="right" aria-label="More">
+      <ul>
+        <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
+        <li><a href="../press/" aria-current="page">Press</a></li>
+        <li><a href="../jobs/">Jobs</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="mbar" role="banner">
+    <a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a>
+    <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 2.2 C 8 1.4, 17 2.8, 25 1.8"/><path d="M1 12.1 C 9 12.9, 18 11.4, 25 12.3"/></svg>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="disc" id="disc">
+      <button class="x" id="menuClose" type="button" aria-label="Close menu">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5 L14 13.6 M13.8 2.2 L2.3 13.8"/></svg>
+      </button>
+      <ul>
+        <li><a href="../about/">About</a></li>
+        <li><a href="../partners/">Partners</a></li>
+        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+        <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
+        <li><a href="../press/" aria-current="page">Press</a></li>
+        <li><a href="../jobs/">Jobs</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main">
+    <div class="head">
+      <div class="kicker">as seen in the</div>
+      <h1>Press</h1>
+    </div>
+    <p class="hint">pick up a copy</p>
+    <div class="kiosk" id="kiosk">
+      <ul class="racks" id="racks" aria-label="Coverage of LA Design Week/End"></ul>
+    </div>
+  </main>
+  <footer class="sitefoot"><nav aria-label="Site information"><ul><li><a href="../terms-privacy/">Privacy &amp; Terms</a></li><li><a href="../code-of-conduct/">Code of Conduct</a></li><li><a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a></li><li><a href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a></li></ul></nav></footer>
+  <div class="sr" id="status" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  const rv = {hidden: true}; function closeReveal(){}     // the shared header code below looks for these
+
+  /* ---------- side links: same height as on the homepage ---------- */
+  // homepage: halfway between the top line (~44px) and the top of the full-size logo (centered at 40% / 36% on phones)
+  function placeSides(){
+    const W = window.innerWidth, H = window.innerHeight;
+    const logoW = Math.min(W * 0.8, 760), logoH = logoW * 0.2006;   // logo aspect
+    const logoTop = H * (W <= 600 ? 0.36 : 0.40) - logoH / 2;
+    const y = (44 + logoTop) / 2;
+    document.getElementById('sideContact').style.top = y + 'px';
+    document.getElementById('sideIg').style.top = y + 'px';
+  }
+
+  /* ---------- ballpoint ink ---------- */
+  const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  let seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  // a loose, slightly overshooting loop, like a pen circling something
+  function inkLoop(w, h, s0, o = {}){
+    seed = s0;
+    const cx = w / 2, cy = h / 2, rx = w / 2 - 3, ry = h / 2 - 3;
+    const amp = o.amp ?? 1, drift = o.drift ?? 0.9;
+    const turns = o.turns ?? 1.16, steps = 140, start = -2.5 + rnd() * .3, tilt = o.tilt ?? -0.08;
+    let d = '';
+    for (let i = 0; i <= steps; i++){
+      const t = i / steps, ang = start + t * turns * Math.PI * 2;
+      const wob = 1 + (Math.sin(t * 9 + 1.3) * 0.03 + Math.sin(t * 23) * 0.01 + (rnd() - .5) * 0.006) * amp + (t > .86 ? (t - .86) * drift : 0);
+      const x = Math.cos(ang) * rx * wob, y = Math.sin(ang) * ry * wob;
+      d += (i ? 'L' : 'M') + (cx + x * Math.cos(tilt) - y * Math.sin(tilt)).toFixed(1) + ' ' + (cy + x * Math.sin(tilt) + y * Math.cos(tilt)).toFixed(1);
+    }
+    return d;
+  }
+  function inkSvg(w, h, s0, weight, o){
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const d = inkLoop(w, h, s0, o);
+    // two passes: a main stroke and a faint second line, like a pen pressing unevenly
+    [[weight, .92], [weight * .5, .35]].forEach(([sw, op], k) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('stroke-width', sw); p.setAttribute('opacity', op);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--ink)');
+      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+      if (k) p.setAttribute('transform', 'translate(0.8 0.6)');
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  function drawIn(svg, dur, delay){
+    if (CALM) return;
+    svg.querySelectorAll('path').forEach(p => {
+      const L = p.getTotalLength();
+      p.style.transition = 'none'; p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      p.getBoundingClientRect();
+      p.style.transition = `stroke-dashoffset ${dur}s cubic-bezier(.6,.1,.3,1) ${delay}s`;
+      p.style.strokeDashoffset = 0;
+    });
+  }
+  // circle the current page in the desktop bar
+  function navCircle(){
+    document.querySelectorAll('svg.ink').forEach(n => n.remove());
+    const a = document.querySelector('header nav a[aria-current="page"]');
+    if (!a) return;
+    const r = a.getBoundingClientRect();
+    if (!r.width) return;                       // bar hidden (phones)
+    const pad = 14, w = r.width + pad * 2 + 10, h = r.height + pad * 2;
+    const svg = inkSvg(w, h, 7, 1.5); svg.classList.add('ink');
+    svg.style.position = 'absolute';
+    svg.style.left = (r.left + window.scrollX - pad - 5) + 'px';
+    svg.style.top = (r.top + window.scrollY - pad) + 'px';
+    document.body.appendChild(svg);
+    drawIn(svg, .7, .25);
+  }
+
+  /* ---------- phone menu: a hand-drawn circle with the links stacked inside ---------- */
+  const menu = document.getElementById('menu'), disc = document.getElementById('disc'), burger = document.getElementById('burger');
+  function openMenu(){
+    menu.hidden = false;
+    disc.querySelectorAll(':scope > svg, .cur').forEach(n => n.remove());
+    const D = disc.offsetWidth;                // layout size (ignores the pop-in scale)
+    const ring = inkSvg(D + 12, D + 12, 19, 2, {amp: .35, drift: .25, tilt: 0, turns: 1.08}); ring.classList.add('ring'); disc.prepend(ring);
+    // small loop around the page you're on
+    const cur = disc.querySelector('a[aria-current="page"]');
+    if (cur){
+      const ul = cur.closest('ul');
+      const x = ul.offsetLeft + cur.offsetLeft, y = ul.offsetTop + cur.offsetTop;
+      const w = cur.offsetWidth + 22, h = cur.offsetHeight + 14;
+      const s2 = inkSvg(w, h, 7, 1.4); s2.classList.add('cur');
+      Object.assign(s2.style, {position:'absolute', left:(x - 11) + 'px', top:(y - 7) + 'px', pointerEvents:'none', overflow:'visible'});
+      disc.appendChild(s2);
+      drawIn(s2, .45, .55);
+    }
+    requestAnimationFrame(() => menu.classList.add('on'));
+    drawIn(ring, .75, .05);
+    burger.setAttribute('aria-expanded', 'true');
+    disc.querySelector('a').focus({preventScroll: true});
+  }
+  function closeMenu(){
+    menu.classList.remove('on');
+    burger.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { menu.hidden = true; }, CALM ? 0 : 250);
+    burger.focus({preventScroll: true});
+  }
+  burger.addEventListener('click', openMenu);
+  document.getElementById('menuClose').addEventListener('click', closeMenu);
+  menu.addEventListener('click', e => { if (e.target === menu) closeMenu(); });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if (!rv.hidden){ closeReveal(); return; }
+      if (!menu.hidden) closeMenu();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const box = !rv.hidden ? rv : (!menu.hidden ? menu : null);
+    if (!box) return;
+    const f = [...box.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+
+  function layout(){ placeSides(); navCircle(); }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 100); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
+  window.addEventListener('load', layout);
+
+  /* ---------- the coverage, in the same order as the current site ---------- */
+  const PRESS = [
+    // LAD/W3, 2026
+    ['Cool Hunting', 'https://coolhunting.com/design/highlights-from-los-angeles-design-week-end/'],
+    ['Domino', 'https://www.domino.com/design-inspiration/los-angeles-design-weekend-design-trends-2026/'],
+    ['Design Milk', 'https://design-milk.com/la-design-week-2026/'],
+    ['Design Hotels', 'https://www.designhotels.com/directions/design/holland-denvir-interview-la-design-weekend/'],
+    ['Los Angeles Magazine', 'https://lamag.com/arts-and-entertainment/la-weekend-guide-the-food-event-los-angeles-magazine-la-design-week-end-zeds-dead-grand-park/'],
+    ['Galerie', 'https://galeriemagazine.com/an-insiders-guide-to-this-years-los-angeles-design-week-end/'],
+    ['Sanctuaries LA', 'https://www.sanctuaries.la/p/at-home-with-holland-denvir'],
+    ['WWD', 'https://wwd.com/home-design/interior-design/los-angeles-design-weekend-2026-expands-creativity-1239221792/'],
+    ['Dezeen Events 2026', 'https://www.dezeen.com/?p=2297580'],
+    // earlier years
+    ['Dezeen Events', 'https://www.dezeen.com/eventsguide/2024/06/los-angeles-design-weekend-2024/'],
+    ['Aspire', 'https://aspiremetro.com/los-angeles-design-weekend-preview/'],
+    ['Design Miami', 'https://designmiami.com/article/the-buzz-june-2024'],
+    ['Discover Los Angeles', 'https://www.discoverlosangeles.com/what%E2%80%99s-new-in-los-angeles-spring-2024'],
+    ['Dezeen debut', 'https://www.dezeen.com/2024/03/28/los-angeles-design-weekend/'],
+    ['TimeOut', 'https://www.timeout.com/los-angeles/things-to-do/los-angeles-design-weekend'],
+    ['We Like LA', 'https://www.welikela.com/things-to-do-this-week-in-los-angeles-6-17-2024-to-6-21-2024/'],
+    ['KCRW', 'https://events.kcrw.com/events/la-design-weekend-la-gallery-weekend/'],
+    ['California Home + Design', 'https://www.californiahomedesign.com/trending/2024/06/20/los-angeles-design-weekend-showcases-and-celebrates-local-talent/'],
+    ['Business of Home', 'https://businessofhome.com/articles/must-see-releases-from-soho-home-noteworthy-debuts-at-neocon-and-3-days-of-design-and-more'],
+    ['NUVO', 'https://nuvomagazine.com/daily-edit/los-angeles-design-weekend-is-the-newest-design-festival-on-the-west-coast'],
+    ['LAist', 'https://laist.com/news/arts-and-entertainment/best-things-to-do-events-los-angeles-southern-california-june-21-23'],
+    ['404 LA Times', 'https://www.instagram.com/latimes.404/?hl=en'],
+    ['KCAL CBS!', 'https://www.youtube.com/watch?v=cTEVcR07Jpo'],
+    ['AD Pro', 'https://www.architecturaldigest.com/story/knoll-recolors-bauhaus-classics-thibaut-acquires-rosemary-hallgarten-and-more-news'],
+    ['Sight Unseen', 'https://www.sightunseen.com/2024/07/week-of-july-1-2024/'],
+    ['Dezeen recap', 'https://www.dezeen.com/2024/07/16/los-angeles-design-weekend-2024/'],
+    ['The Local Project', 'https://thelocalproject.com.au/articles/creativity-and-community-the-inaugural-los-angeles-design-weekend-news-feature-the-local-project/'],
+    ['C Magazine', 'https://magazinec.com/top5/top-5-the-september-2025-california-hot-list/']
+  ];
+  const COLORS = ['#D97B5A', '#FFFFFF', '#A8DDEE', '#F6C9A8', '#E2C29B', '#CFE8B0', '#FAF0E2', '#F4C2C8'];
+
+  const kiosk = document.getElementById('kiosk'), racks = document.getElementById('racks');
+  // one magazine per story: just the outlet's name in biro
+  const mags = PRESS.map(([name, url], i) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'mag'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.style.background = COLORS[(i * 3) % COLORS.length];
+    a.innerHTML = `<span class="t">${name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span><span class="sr"> (opens in a new tab)</span>`;
+    li.appendChild(a); racks.appendChild(li);
+    return a;
+  });
+
+  /* ---------- hand-drawn kiosk ---------- */
+  let ks = 31;
+  const kr = () => { ks = (ks * 16807) % 2147483647; return (ks - 1) / 2147483646; };
+  const j = (a = 1.4) => (kr() - .5) * 2 * a;
+  // a pen line: slight bow, slight overshoot at the ends
+  function ln(x1, y1, x2, y2){       // clean, straight pen line: no bow, no overshoot
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+  const rect = (x, y, w, h) => ln(x, y, x + w, y) + ln(x + w, y, x + w, y + h) + ln(x + w, y + h, x, y + h) + ln(x, y + h, x, y);
+
+  function build(){
+    ks = 31;
+    kiosk.querySelectorAll('svg.draw,.sign').forEach(n => n.remove());
+    const W = kiosk.clientWidth, phone = W < 560;
+    const per = phone ? 2 : W < 820 ? 4 : 5;
+    const rows = Math.ceil(mags.length / per);
+    const signH = phone ? 58 : 78, postH = 18, roofH = phone ? 26 : 34, awnH = phone ? 40 : 54;
+    const bx = W * .06, bw = W * .88;                       // body of the kiosk
+    const pad = phone ? 16 : 26, gap = phone ? 14 : 22;
+    const mw = (bw - pad * 2 - gap * (per - 1)) / per, mh = mw * 1.3;
+    const rowH = mh + (phone ? 30 : 40);
+    const y0 = signH + postH, yRoof = y0, yAwn = yRoof + roofH, yBody = yAwn + awnH;
+    const yCounter = yBody + 26 + rows * rowH - 2;   // the last shelf is the bottom of the kiosk
+    const H = yCounter + 6;
+    kiosk.style.height = H + 'px';
+
+    let d = '', thin = '';
+    // sign on the roof, on two little posts
+    const sw = Math.min(W * .56, 520), sx = (W - sw) / 2;
+    d += rect(sx, 0, sw, signH);
+    d += ln(sx + sw * .18, signH, sx + sw * .18, y0) + ln(sx + sw * .82, signH, sx + sw * .82, y0);
+    // roof: wider than the body
+    d += ln(-W * .01, yRoof + roofH, W * 1.01, yRoof + roofH) + ln(W * .02, yRoof, W * .98, yRoof);
+    d += ln(W * .02, yRoof, -W * .01, yRoof + roofH) + ln(W * .98, yRoof, W * 1.01, yRoof + roofH);
+    // striped awning with a scalloped edge
+    const n = phone ? 7 : 12, aw = (W * 1.02) / n, ax = -W * .01;
+    for (let i = 0; i <= n; i++){ const x = ax + i * aw; d += ln(x, yAwn, x, yAwn + awnH * .62); }
+    let sc = `M${ax.toFixed(1)} ${(yAwn + awnH * .62).toFixed(1)}`;
+    for (let i = 0; i < n; i++){
+      const x = ax + i * aw;
+      sc += `Q${(x + aw / 2).toFixed(1)} ${(yAwn + awnH).toFixed(1)} ${(x + aw).toFixed(1)} ${(yAwn + awnH * .62).toFixed(1)}`;
+    }
+    d += sc;
+    // stripes: every other panel in electric yellow, the rest the page's marigold
+    let fill = '';
+    for (let i = 0; i < n; i += 2){
+      const x = ax + i * aw, yb = yAwn + awnH * .62;
+      fill += `M${x.toFixed(1)} ${yAwn.toFixed(1)}L${(x + aw).toFixed(1)} ${yAwn.toFixed(1)}L${(x + aw).toFixed(1)} ${yb.toFixed(1)}Q${(x + aw / 2).toFixed(1)} ${(yAwn + awnH).toFixed(1)} ${x.toFixed(1)} ${yb.toFixed(1)}Z`;
+    }
+    // body: two posts and a back wall
+    d += ln(bx, yAwn + awnH, bx, yCounter) + ln(bx + bw, yAwn + awnH, bx + bw, yCounter);
+    // shelves: a lip under every row of magazines
+    for (let r = 0; r < rows; r++){
+      const y = yBody + 26 + (r + 1) * rowH - 10;
+      d += ln(bx, y, bx + bw, y) + ln(bx, y + 8, bx + bw, y + 8);
+    }
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'draw'); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const fp = document.createElementNS(NS, 'path');
+    fp.setAttribute('d', fill); fp.setAttribute('class', 'fill');
+    svg.appendChild(fp);
+    [[d, 1.6, 1], [thin, 1, .55]].forEach(([pd, w, op], k) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', pd); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op);
+      if (k === 2) p.setAttribute('transform', 'translate(0.9 0.7)');
+      svg.appendChild(p);
+    });
+    kiosk.prepend(svg);
+    // sign lettering
+    const sign = document.createElement('div');
+    sign.className = 'sign'; sign.setAttribute('aria-hidden', 'true');
+    Object.assign(sign.style, {left: sx + 'px', top: '0px', width: sw + 'px', height: signH + 'px', fontSize: Math.min(signH * .52, sw / 8.4) + 'px'});
+    sign.textContent = 'Read all about it';
+    kiosk.appendChild(sign);
+
+    // magazines lean on their shelves
+    mags.forEach((a, i) => {
+      const r = Math.floor(i / per), c = i % per, inRow = Math.min(per, mags.length - r * per);
+      const rowW = inRow * mw + (inRow - 1) * gap, start = bx + (bw - rowW) / 2;
+      const x = start + c * (mw + gap), y = yBody + 26 + (r + 1) * rowH - 10 - mh;
+      Object.assign(a.style, {left: x + 'px', top: y + 'px', width: mw + 'px', height: mh + 'px'});
+      a.style.setProperty('--r', (((i * 7) % 5) - 2) * 1.4 + 'deg');
+      const t = a.querySelector('.t'), name = PRESS[i][0];
+      const longest = Math.max(...name.split(/\s+/).map(w => w.length)), words = name.split(/\s+/).length;
+      t.style.fontSize = Math.min(mw * .26, (mw * .84) / (longest * .55), mh * .7 / (words * 1.05)) + 'px';
+    });
+    if (!CALM && !build.done){ fp.remove(); drawIn(svg, 1.6, .1); svg.prepend(fp); fp.style.opacity = 0; fp.style.transition = 'opacity .6s ease 1.2s'; requestAnimationFrame(() => requestAnimationFrame(() => { fp.style.opacity = 1; })); build.done = true; }
+  }
+
+  let bt; window.addEventListener('resize', () => { clearTimeout(bt); bt = setTimeout(build, 100); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(build);
+  build();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Los Angeles Design Week/End</title>
+<link rel="preload" href="../fonts/biro.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"Biro Script";font-weight:400;font-display:block;src:url("../fonts/biro.woff2") format("woff2")}
+  @font-face{font-family:"NHG Display Bold";font-weight:700;font-display:swap;
+    src:url("../fonts/NHaasGroteskDSPro-75Bd.woff2") format("woff2"),local("NeueHaasGroteskDisp Pro Bd"),local("NHaasGroteskDSPro-75Bd"),local("Neue Haas Grotesk Display Pro Bold")}
+  :root{
+    --display:"NHG Display Bold","Neue Haas Grotesk Display Pro","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --text:"Neue Haas Grotesk Display Pro","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --ink:#141414;           /* ballpoint / biro black */
+    --rule:#000;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--paper:#FFFFFF}
+  html{background:var(--paper)}
+  body{font-family:var(--text);color:#000;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+
+  /* ---------- skip link (keyboard only) ---------- */
+  .skip{position:absolute;left:12px;top:12px;z-index:20;background:#000;color:#fff;padding:10px 14px;font-size:13px;
+    letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transform:translateY(-200%)}
+  .skip:focus{transform:none}
+  :focus-visible{outline:3px solid #000;outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- side links: same spot as the homepage ---------- */
+  .side{position:fixed;z-index:5;color:#000;text-decoration:none;white-space:nowrap;writing-mode:vertical-rl;
+    font-family:var(--text);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:0 6px}
+  .side::after{content:"";position:absolute;inset:-10px -8px}
+  .side:hover{text-decoration:underline;text-underline-offset:3px}
+  .side.l{left:14px;transform:translateY(-50%) rotate(180deg)}
+  .side.r{right:14px;transform:translateY(-50%)}
+
+  /* ---------- header: half-size logo, nav flanking ---------- */
+  /* one graphic bar: heavy rule on top, hairline below, logo in the middle */
+  header{margin:22px 56px 0;padding:16px 0;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:0}
+  .logo{display:block;width:min(26vw,380px)}
+  .logo img{display:block;width:100%;height:auto}
+  nav ul{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,2vw,28px)}
+  /* both sides spaced evenly: sun → logo on the left, logo → edge on the right */
+  nav.left ul::after{content:"";width:0}
+  nav.right ul::before{content:"";width:0}
+  nav.right ul::after{content:"";width:30px}    /* a sun-sized space, so the right mirrors the left */
+  nav a{position:relative;display:inline-block;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;text-decoration:none;padding:6px 2px}
+  nav a::after{content:"";position:absolute;inset:-10px -8px}
+  nav a:hover{text-decoration:underline;text-underline-offset:3px}
+  nav a[aria-current="page"]:hover{text-decoration:none}
+  .br{display:none}
+  /* ---------- phone bar + circle menu ---------- */
+  .mbar{display:none;grid-template-columns:44px 1fr 44px;align-items:center;margin:18px 40px 0;gap:8px}
+  .mbar .sun{width:24px}
+  .mbar .logo{justify-self:center;width:min(56vw,250px)}
+  .burger{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;justify-self:end}
+  .burger svg{width:26px;height:14px;overflow:visible}
+  .burger path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .menu{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(255,255,255,.88);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease}
+  .menu.on{opacity:1}
+  .menu[hidden]{display:none}
+  .disc{position:relative;width:min(84vw,360px);aspect-ratio:1;border-radius:50%;background:var(--paper);display:grid;place-items:center;
+    transform:scale(.92);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .menu.on .disc{transform:none}
+  .disc > svg.ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);overflow:visible;pointer-events:none}
+  .disc svg path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+  .disc ul{list-style:none;text-align:center;position:relative;margin:0}
+  .disc li{margin:2px 0}
+  .disc a{position:relative;display:inline-block;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.06em;
+    text-transform:uppercase;text-decoration:none;padding:5px 10px}
+  .disc .x{all:unset;cursor:pointer;position:absolute;right:17%;top:17%;width:36px;height:36px;display:grid;place-items:center}
+  .disc .x svg{width:16px;height:16px}
+  .disc .x path{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+  .sun{display:block;width:30px;height:auto;transition:transform .6s ease}
+  .sun-link:hover .sun{transform:rotate(40deg)}
+  /* hand-drawn circle around the current page */
+  .ink{position:absolute;pointer-events:none;overflow:visible}
+  .ink path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+
+
+  /* ---------- about: layout ---------- */
+  html{height:100%}
+  body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  main{flex:1 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 56px 18px;position:relative}
+  body.v-surf,body.v-line{overflow:hidden;height:100vh}
+  .biro{font-family:"Biro Script","Bradley Hand",cursive;font-weight:400;color:var(--ink)}
+  .mono{font-family:var(--text);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+
+  /* toolbar under the nav: views left, title centre, neighborhoods right */
+  .tools{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;margin-top:14px;z-index:3}
+  .views{display:flex;gap:0;font-family:var(--text);font-size:15px}
+  .views button{all:unset;cursor:pointer;color:#707070;padding:8px 0;position:relative}
+  .views button::after{content:",";color:#707070;margin-right:6px}
+  .views button:last-child::after{content:""}
+  .views button[aria-pressed="true"]{color:#000}
+  .views button:hover{color:#000}
+  .views button:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .title{font-family:"Biro Script","Bradley Hand",cursive;font-weight:400;font-size:clamp(35px,4.8vw,70px);line-height:.9;
+    text-align:center;transform:rotate(-2deg);margin-top:-4px;white-space:nowrap;pointer-events:none}
+  .hood{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .hood label{font-family:var(--text);font-size:15px}
+  .selwrap{position:relative}
+  .hood select{appearance:none;-webkit-appearance:none;font:inherit;font-family:var(--text);font-size:15px;color:#000;background:#fff;
+    border:0;border-bottom:1.5px solid #000;border-radius:0;padding:6px 24px 6px 2px;max-width:min(330px,38vw);cursor:pointer;text-align:right}
+  .selwrap::after{content:"";position:absolute;right:4px;top:50%;width:7px;height:7px;border-right:1.5px solid #000;border-bottom:1.5px solid #000;
+    transform:translateY(-70%) rotate(45deg);pointer-events:none}
+  .hood select:focus{outline:none}
+  .hood select:focus-visible{border-bottom-width:3px;padding-bottom:4.5px}
+  .count{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#555;min-height:14px}
+
+  /* ---------- the line (surf + line views) ---------- */
+  .stage{position:relative;flex:1;min-height:260px;margin:0 -56px;perspective:1100px;perspective-origin:42% 45%;overflow:hidden;
+    touch-action:none;outline:none;cursor:grab}
+  .stage.drag{cursor:grabbing}
+  .track{position:absolute;inset:0;transform-style:preserve-3d}
+  .card{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;cursor:pointer;transform-origin:50% 50%;
+    will-change:transform;backface-visibility:visible;background:#f2f2f2}
+  .card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+  .card:focus-visible{outline:3px solid #000;outline-offset:4px}
+  .card.hide{display:none}
+  .card .face{position:absolute;inset:0;padding:9% 9%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .copy{background:#fff;box-shadow:inset 0 0 0 1.5px #000}
+  .copy.c1{background:#D97B5A;box-shadow:none}.copy.c2{background:#F1E76E;box-shadow:none}.copy.c3{background:#A8DDEE;box-shadow:none}.copy.c4{background:#F6C9A8;box-shadow:none}.copy.c5{background:#E2C29B;box-shadow:none}
+  .copy .hd{font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);line-height:.95;transform:rotate(-2deg);transform-origin:left}
+  .copy .bd{font-family:var(--text);color:#000;line-height:1.25}
+  .copy .sunpic{width:auto;height:50%;max-width:70%;object-fit:contain;align-self:center;margin:4% 0 0}
+  .stand{background:#FAF0E2}
+  .stand .face{align-items:center;justify-content:center;text-align:center;gap:8%}
+  .stand img.s{width:42%;height:auto;object-fit:contain}
+  .stand .hd{font-family:"Biro Script","Bradley Hand",cursive;color:var(--ink);line-height:1}
+  .cap{position:absolute;right:56px;bottom:6px;max-width:48%;text-align:right;z-index:2;pointer-events:none;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hint{position:absolute;left:56px;bottom:6px;z-index:2;color:#555;pointer-events:none}
+
+  /* ---------- day ruler + traveller ---------- */
+  .ruler{position:relative;height:74px;margin:0 0 4px;flex:none;cursor:pointer;touch-action:none}
+  .ruler svg.ticks{position:absolute;left:0;right:0;bottom:16px;width:100%;height:22px;overflow:visible}
+  .ruler .ticks line{stroke:#000;stroke-width:1}
+  .ruler .lab{position:absolute;bottom:0;transform:translateX(-1px);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+  .ruler .mark{position:absolute;bottom:16px;width:1.5px;height:34px;background:#000;transform:translateX(-50%)}
+  .trav{position:absolute;bottom:38px;width:46px;height:46px;transform:translateX(-50%);pointer-events:none}
+  .trav svg{width:100%;height:100%;overflow:visible;transition:transform .2s}
+  .trav.back svg{transform:scaleX(-1)}
+  .trav g.m{display:none}.trav g.m.on{display:inline}
+  .trav *{fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .trav circle.hd{fill:#fff}
+  .trav .p{transform-box:view-box}
+  .go .walk .l1{animation:swing .5s ease-in-out infinite alternate;transform-origin:22px 26px}
+  .go .walk .l2{animation:swing .5s ease-in-out infinite alternate-reverse;transform-origin:22px 26px}
+  .go .walk .a1{animation:swing .5s ease-in-out infinite alternate-reverse;transform-origin:22px 15px}
+  .go .scoot .kick{animation:kick .55s ease-in-out infinite alternate;transform-origin:22px 26px}
+  .go .bike .wh{animation:spin .6s linear infinite}
+  .go .bike .crank{animation:spin .8s linear infinite;transform-origin:22px 34px}
+  .bike .wh1{transform-origin:10px 34px}.bike .wh2{transform-origin:35px 34px}
+  .go .skate .rider{animation:bob .7s ease-in-out infinite alternate}
+  .go .pogo .all{animation:hop .45s cubic-bezier(.3,0,.7,1) infinite alternate}
+  .go .roll .l1{animation:glide 1s ease-in-out infinite alternate;transform-origin:22px 26px}
+  .go .roll .l2{animation:glide 1s ease-in-out infinite alternate-reverse;transform-origin:22px 26px}
+  @keyframes swing{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+  @keyframes kick{from{transform:rotate(10deg)}to{transform:rotate(48deg)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
+  @keyframes hop{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+  @keyframes glide{from{transform:rotate(-26deg)}to{transform:rotate(14deg)}}
+
+  /* ---------- grid view ---------- */
+  .grid{display:none;padding:26px 0 60px}
+  body.v-grid .grid{display:block}
+  body.v-grid .stage,body.v-grid .ruler,body.v-grid .cap,body.v-grid .hint{display:none}
+  .grid h2{font-family:var(--text);font-weight:400;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 12px;
+    display:flex;gap:10px;align-items:baseline}
+  .grid h2 b{font-family:var(--display);font-weight:700}
+  .grid ul{list-style:none;display:flex;flex-wrap:wrap;gap:22px 16px;align-items:flex-start}
+  .grid li button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+  .grid li button:focus-visible{outline:3px solid #000;outline-offset:4px}
+  .grid .th{height:150px;display:block;position:relative}
+  .grid .th img{height:100%;width:auto;display:block}
+  .grid .th .card{position:relative;display:block;transform:none}
+  .grid li span.n{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;max-width:150px;line-height:1.3}
+  .grid li button:hover .th{transform:translateY(-3px);transition:transform .15s}
+
+  /* ---------- detail: flat strip left, info right ---------- */
+  .det{position:fixed;inset:0;z-index:30;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .det[hidden]{display:none}
+  .det .left{position:relative;overflow:hidden;touch-action:pan-y;border-right:1px solid #e6e6e6}
+  .det .strip{position:absolute;inset:0}
+  .det .fc{all:unset;position:absolute;top:0;left:0;cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;background:#f2f2f2}
+  .det .fc.c1{background:#D97B5A}.det .fc.c2{background:#F1E76E}.det .fc.c3{background:#A8DDEE}.det .fc.c4{background:#F6C9A8}.det .fc.c5{background:#E2C29B}.det .fc.stand{background:#FAF0E2}
+  .det .fc img{display:block;width:100%;height:100%;object-fit:cover}
+  .det .fc:focus-visible{outline:3px solid #000;outline-offset:4px}
+  .det .under{position:absolute;left:0;top:0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.35;transition:opacity .3s}
+  .det .sticker{position:absolute;width:96px;height:auto;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12));z-index:3}
+  .det .sticker.drop{animation:stick .55s cubic-bezier(.2,1.5,.45,1) both}
+  @keyframes stick{0%{transform:translateY(-60px) rotate(-30deg) scale(1.4);opacity:0}100%{transform:rotate(var(--r,-12deg));opacity:1}}
+  .det .right{overflow:auto;padding:28px 56px 60px 64px;position:relative}
+  .det .close{all:unset;cursor:pointer;font-family:var(--text);font-size:17px;padding:6px 2px}
+  .det .close:hover{text-decoration:underline;text-underline-offset:3px}
+  .det .close:focus,.det .close:focus-visible{outline:none}
+  .det .close:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .det .lclose{position:absolute;left:40px;top:28px;z-index:4}
+  .det .topr{display:flex;justify-content:space-between;align-items:center}
+  .det .nav2{display:flex;gap:18px}
+  .det .nav2 button{all:unset;cursor:pointer;font-family:var(--text);font-size:17px;padding:6px 2px}
+  .det .nav2 button:hover{text-decoration:underline;text-underline-offset:3px}
+  .det .nav2 button:focus-visible{outline:3px solid #000;outline-offset:3px}
+  .info{max-width:620px;margin:9vh auto 0}
+  .info .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px}
+  .pill{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:#FAF0E2;padding:6px 9px}
+  .info h2{font-family:"Biro Script","Bradley Hand",cursive;font-weight:400;font-size:clamp(40px,4.4vw,68px);line-height:.98;color:var(--ink);
+    transform:rotate(-1.5deg);transform-origin:left;margin:0 0 26px;overflow-wrap:anywhere}
+  .info .meta{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px;line-height:1.35;margin-bottom:26px;align-items:start}
+  .info .meta dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding-top:3px;color:#444}
+  .info .host{display:flex;align-items:center;gap:18px;margin:0 0 26px}
+  .info .host img{width:92px;height:auto}
+  .info .host span{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.4}
+  .info .desc p{font-size:17px;line-height:1.45;margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}
+  .info h3{font-size:11.5px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin:30px 0 12px;padding-top:14px;border-top:1px solid #000}
+  .info .artists{list-style:none;columns:2;column-gap:28px;font-size:15px;line-height:1.5}
+  .info .artists li{break-inside:avoid}
+  .info .note{font-size:15px;line-height:1.45;margin-top:12px}
+  .info .areas{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 22px}
+  .info .areas button{all:unset;cursor:pointer;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    border:1.5px solid #000;padding:9px 12px}
+  .info .areas button:hover{background:#000;color:#fff}
+  .info .areas button:focus-visible{outline:3px solid #000;outline-offset:3px}
+  .info .car{font-family:"Biro Script","Bradley Hand",cursive;font-size:28px;line-height:1.1;transform:rotate(-1.5deg);margin:18px 0 10px}
+
+  @media (prefers-reduced-motion: reduce){
+    .go *{animation:none!important}
+    .det .fc,.det .under{transition:none}
+    .det .sticker.drop{animation:none}
+  }
+
+  /* ---------- phones ---------- */
+  @media (max-width:820px){
+    header{display:none}
+    .mbar{display:grid}
+    main{padding:0 50px 12px}
+    .tools{grid-template-columns:1fr 1fr;row-gap:2px;margin-top:10px}
+    .title{grid-column:1 / -1;grid-row:2;font-size:39px;margin-top:6px}
+    .views{grid-row:1}
+    .hood{grid-row:1}
+    .hood label{font-size:13px}
+    .hood select{font-size:13px;max-width:40vw}
+    .views{font-size:14px}
+    .stage{margin:0 -50px}
+    .cap{right:50px;max-width:66%}
+    .hint{display:none}
+    .det{grid-template-columns:minmax(0,1fr);grid-template-rows:46vh auto;overflow:auto}
+    .det .left{border-right:0;border-bottom:1px solid #e6e6e6}
+    .det .right{overflow:visible;padding:20px 24px 60px}
+    .det .lclose{display:none}
+    .info{margin-top:18px}
+    .info .artists{columns:1}
+    .det .sticker{width:64px}
+  }
+
+  /* ---------- footer: privacy, conduct, contact ---------- */
+  .sitefoot{text-align:center;padding:26px 56px 30px;font-family:var(--text,"Helvetica Neue",Helvetica,Arial,sans-serif);font-size:11px;letter-spacing:.08em;text-transform:uppercase;flex:none}
+  .sitefoot ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin:0;padding:0}
+  .sitefoot li+li::before{content:"·";margin:0 10px;opacity:.7}
+  .sitefoot a{color:inherit;text-decoration:none}
+  .sitefoot a:hover,.sitefoot a[aria-current="page"]{text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body class="v-surf">
+  <a class="skip" href="#stage">Skip to the flyers</a>
+
+  <nav aria-label="Contact and Instagram">
+    <a class="side l" id="sideContact" href="mailto:howdy@ladesignweekend.com">Contact<span class="sr">: email howdy@ladesignweekend.com</span></a>
+    <a class="side r" id="sideIg" href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a>
+  </nav>
+
+  <header>
+    <nav class="left" aria-label="Main">
+      <ul>
+        <li><a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a></li>
+        <li><a href="../about/" aria-current="page">About</a></li>
+        <li><a href="../partners/">Partners</a></li>
+        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+      </ul>
+    </nav>
+    <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
+    <nav class="right" aria-label="More">
+      <ul>
+        <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
+        <li><a href="../press/">Press</a></li>
+        <li><a href="../jobs/">Jobs</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="mbar" role="banner">
+    <a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a>
+    <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 2.2 C 8 1.4, 17 2.8, 25 1.8"/><path d="M1 12.1 C 9 12.9, 18 11.4, 25 12.3"/></svg>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="disc" id="disc">
+      <button class="x" id="menuClose" type="button" aria-label="Close menu">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5 L14 13.6 M13.8 2.2 L2.3 13.8"/></svg>
+      </button>
+      <ul>
+        <li><a href="../about/" aria-current="page">About</a></li>
+        <li><a href="../partners/">Partners</a></li>
+        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+        <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
+        <li><a href="../press/">Press</a></li>
+        <li><a href="../jobs/">Jobs</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main">
+    <div class="tools">
+      <div class="views" role="group" aria-label="View the flyers as">
+        <button type="button" data-v="surf" aria-pressed="true">Surf</button>
+        <button type="button" data-v="line" aria-pressed="false">Line</button>
+        <button type="button" data-v="grid" aria-pressed="false">Grid</button>
+      </div>
+      <h1 class="title">About Us</h1>
+      <div class="hood">
+        <label for="hood" class="sr">Neighborhood</label>
+        <div class="selwrap"><select id="hood"></select><span id="hoodM" aria-hidden="true" style="position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0"></span></div>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <section class="stage" id="stage" tabindex="0" aria-roledescription="carousel"
+      aria-label="LAD/W 2026, card by card. Scroll, drag or use the arrow keys to travel; press Enter on a card for its details.">
+      <div class="track" id="track"></div>
+    </section>
+    <div class="cap mono" id="cap" aria-hidden="true"></div>
+    <div class="hint mono" id="hint" aria-hidden="true">Scroll to travel · click a flyer</div>
+
+    <div class="ruler" id="ruler" aria-hidden="true">
+      <div class="trav" id="trav">
+        <svg viewBox="0 0 44 44">
+          <!-- walking -->
+          <g class="m walk">
+            <circle class="hd" cx="22" cy="8" r="4"/><path d="M22 12 V26"/>
+            <path class="a1" d="M22 15 L17 22"/><path d="M22 15 L27 22"/>
+            <path class="l1" d="M22 26 L22 41"/><path class="l2" d="M22 26 L22 41"/>
+          </g>
+          <!-- scooter -->
+          <g class="m scoot">
+            <path d="M9 38 H33"/><circle cx="11" cy="40.5" r="2.3"/><circle cx="32" cy="40.5" r="2.3"/>
+            <path d="M33 38 L31 15 M28 15 H34"/>
+            <circle class="hd" cx="22" cy="7" r="4"/><path d="M22 11 V25"/><path d="M22 15 L30 16"/><path d="M22 16 L28 19"/>
+            <path d="M22 25 L22 37"/><path class="kick" d="M22 25 L22 40"/>
+          </g>
+          <!-- bike -->
+          <g class="m bike">
+            <g class="wh wh1"><circle cx="10" cy="34" r="7"/><path d="M10 27 V41 M3 34 H17"/></g>
+            <g class="wh wh2"><circle cx="35" cy="34" r="7"/><path d="M35 27 V41 M28 34 H42"/></g>
+            <path d="M10 34 L19 22 H31 L35 34 M19 22 L22 34 L31 22 M17 21 H21 M31 22 L30 17 H34"/>
+            <circle class="hd" cx="24" cy="6" r="4"/><path d="M23 10 L20 20"/><path d="M22 13 L31 17"/>
+            <g class="crank"><path d="M22 34 L22 29 M22 34 L22 39"/></g>
+            <path d="M20 20 L25 27 L22 31"/>
+          </g>
+          <!-- skateboard -->
+          <g class="m skate">
+            <path d="M10 37 Q11 39 13 39 H31 Q33 39 34 37"/><circle cx="15" cy="41.5" r="1.6"/><circle cx="29" cy="41.5" r="1.6"/>
+            <g class="rider">
+              <circle class="hd" cx="22" cy="7" r="4"/><path d="M22 11 V25"/>
+              <path d="M22 15 L14 19 M22 15 L30 13"/>
+              <path d="M22 25 L16 38 M22 25 L28 38"/>
+            </g>
+          </g>
+          <!-- pogo stick -->
+          <g class="m pogo">
+            <g class="all">
+              <path d="M22 18 V42 M17 18 H27 M18 33 H26"/>
+              <circle class="hd" cx="22" cy="4" r="3.6"/><path d="M22 7.6 V20"/>
+              <path d="M22 12 L17 18 M22 12 L27 18"/>
+              <path d="M22 20 L18 26 L19 33 M22 20 L26 26 L25 33"/>
+            </g>
+          </g>
+          <!-- roller skates -->
+          <g class="m roll">
+            <circle class="hd" cx="22" cy="7" r="4"/><path d="M22 11 L23 25"/>
+            <path d="M22 15 L14 13 M22 15 L31 20"/>
+            <g class="l1"><path d="M23 25 L23 38 H27"/><circle cx="22.5" cy="40.5" r="1.4"/><circle cx="26.5" cy="40.5" r="1.4"/></g>
+            <g class="l2"><path d="M23 25 L23 38 H27"/><circle cx="22.5" cy="40.5" r="1.4"/><circle cx="26.5" cy="40.5" r="1.4"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="mark" id="mark"></div>
+      <svg class="ticks" id="ticks" preserveAspectRatio="none"></svg>
+      <div id="labs"></div>
+    </div>
+
+    <section class="grid" id="grid" aria-label="All the flyers, by day"></section>
+  </main>
+  <footer class="sitefoot" style="padding:4px 56px 12px"><nav aria-label="Site information"><ul><li><a href="../terms-privacy/">Privacy &amp; Terms</a></li><li><a href="../code-of-conduct/">Code of Conduct</a></li><li><a href="mailto:howdy@ladesignweekend.com">howdy@ladesignweekend.com</a></li><li><a href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram<span class="sr"> (opens in a new tab)</span></a></li></ul></nav></footer>
+
+  <div class="det" id="det" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="left" id="dLeft">
+      <button type="button" class="close lclose" data-close>Close</button>
+      <div class="strip" id="strip"></div>
+    </div>
+    <div class="right" id="dRight">
+      <div class="topr">
+        <button type="button" class="close" data-close>Close</button>
+        <div class="nav2"><button type="button" id="prev" aria-label="Previous">← Prev</button><button type="button" id="next" aria-label="Next">Next →</button></div>
+      </div>
+      <article class="info" id="info"></article>
+    </div>
+  </div>
+  <div class="sr" id="status" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  /* ---------- the four "about" cards, then every 2026 event ---------- */
+  const COPY = [
+    {hd: 'The city is the venue.', body: [
+      'LA Design Week/end (LAD/W) is a celebration of Los Angeles design in the places where it happens. Each day follows a different neighborhood progression, opening the doors to studios, galleries, homes, showrooms, and workshops for exhibitions, launches, and a few very good parties.']},
+    {hd: 'Everyone’s invited.', body: [
+      'Come if you work in design. Come if you’ve ever wondered who made the chair you’re sitting in. LAD/W is a chance to meet the people behind the work, see what they’re making, and get to know a side of LA you might otherwise walk right past.']},
+    {hd: 'Why we do it.', body: [
+      'This city is full of extraordinary work happening behind unmarked doors. For a few days, we open them. Independent makers share the map with established brands, visitors make new connections, and local talent gets the attention it deserves. We want the world to see LA as a design destination—and to meet the community that makes it one. The weird and unexpected are welcome here.']},
+    {hd: 'Follow the map.', map: true, body: [
+      'Our route follows the creative communities already working in Downtown LA, the Arts District, Chinatown, Boyle Heights, Frogtown, Northeast LA, and East LA. We group events into neighborhood progressions so you can slow down, spend time with each host, and see what’s around the corner.'],
+      car: 'Please leave your car at home.',
+      after: 'Walk between nearby stops, then bike, scooter, take transit, carpool, or grab a ride to the next neighborhood. Less time looking for parking; more time looking at everything else.'},
+    {hd: 'Meet the Hosts.', body: [
+      'Explore the events from LAD/W3, which took place September 30 – October 4, 2026.']}
+  ];
+  // the neighborhoods named in "Follow the map", and which day-progressions they cover
+  const AREAS = {
+    'Downtown LA': ['DTLA'], 'Arts District': ['Arts District'], 'Chinatown': ['Chinatown'], 'Boyle Heights': ['Boyle Heights'],
+    'Frogtown': ['Frogtown'], 'Northeast LA': ['Lincoln Heights', 'Glassell Park', 'Cypress Park'], 'East LA': ['El Sereno']
+  };
+  const DAYS = {Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
+  const ALL = [
+    ...COPY.map((c, i) => ({kind: 'copy', n: i + 1, ...c, group: 'About', ar: .8})),
+    ...window.LADW_ARCHIVE.map(e => ({kind: 'event', ...e, group: e.date < '2026-09-30' ? 'Before' : e.day.toUpperCase(), ar: Math.min(1.5, Math.max(.55, e.ar))}))
+  ];
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const label = it => it.kind === 'copy' ? it.hd : it.t;
+  const when = it => it.kind === 'copy' ? 'About LAD/W' : `${it.day} · ${it.md}`;
+
+  /* ---------- build the cards ---------- */
+  const stage = document.getElementById('stage'), track = document.getElementById('track');
+  function faceHTML(it){
+    if (it.kind === 'copy'){
+      return `<div class="face">${it.sun ? '<img class="sunpic" src="../shapes/sun-orange.webp" alt="">' : ''}` +
+        `<div class="hd" style="font-size:calc(var(--h) * ${it.sun ? .1 : .115})">${esc(it.hd)}</div>` +
+        (it.sun ? '' : `<div class="bd" style="font-size:calc(var(--h) * .036)">${esc(it.body[0])}</div>`) + '</div>';
+    }
+    if (!it.img){   // no flyer: the sun and the title in biro
+      return `<div class="face"><img class="s" src="../shapes/s056.webp" alt=""><div class="hd" style="font-size:calc(var(--h) * .09)">${esc(it.t)}</div></div>`;
+    }
+    return `<img data-src="flyers/s/${it.img}.webp" alt="Flyer for ${esc(it.t)}">`;
+  }
+  ALL.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (it.kind === 'copy' ? ' copy c' + it.n : (!it.img ? ' stand' : ''));
+    b.innerHTML = faceHTML(it);
+    if (it.kind !== 'copy') b.setAttribute('aria-label', `${label(it)} — ${when(it)}`);
+    b.dataset.i = i;
+    it.el = b;
+    track.appendChild(b);
+  });
+
+  /* ---------- state ---------- */
+  let view = 'surf', vis = ALL.slice(), pos = 0, target = 0, hover = -1, W = 0, H = 0, centers = [];
+  let lastPos = 0, dir = 1, moving = 0, raf = 0;
+
+  function sizes(){
+    W = stage.clientWidth; H = stage.clientHeight;
+    const ch = view === 'surf' ? H * .62 : H * .74;
+    vis.forEach(it => { it.h = ch; it.w = ch * it.ar; it.el.style.width = it.w + 'px'; it.el.style.height = it.h + 'px'; it.el.style.setProperty('--h', ch + 'px'); });
+    // line view: flyers side by side, so each needs its own centre
+    let x = 0; centers = vis.map(it => { const c = x + it.w / 2; x += it.w + Math.max(18, W * .018); return c; });
+  }
+  function lineOffset(p){
+    const k = Math.max(0, Math.min(vis.length - 1, Math.floor(p))), f = p - k;
+    const a = centers[k] ?? 0, b = centers[k + 1] ?? a;
+    return a + (b - a) * f;
+  }
+  const phone = () => window.innerWidth <= 820;
+
+  function place(){
+    const gx = Math.max(phone() ? 34 : 50, W * .046), gz = phone() ? 12 : 18;
+    const ax = W * (phone() ? .36 : .4), off = view === 'line' ? lineOffset(pos) : 0;
+    vis.forEach((it, k) => {
+      const p = k - pos, el = it.el;
+      let x, y = H * (view === 'surf' ? .46 : .5), z = 0, r = 0, show;
+      if (view === 'surf'){
+        x = ax + p * gx; z = p * gz; r = -70;
+        if (k === hover){ y -= 16; r = -48; }
+        show = p > -40 && p < 14;
+      } else {
+        x = W / 2 + centers[k] - off;
+        if (k === hover) y -= 10;
+        show = x + it.w / 2 > -W * .5 && x - it.w / 2 < W * 1.5;
+      }
+      if (!show){ el.style.visibility = 'hidden'; return; }
+      el.style.visibility = '';
+      el.style.zIndex = view === 'surf' ? 1000 + k : 1;
+      el.style.transform = `translate3d(${(x - it.w / 2).toFixed(1)}px,${(y - it.h / 2).toFixed(1)}px,${z.toFixed(1)}px) rotateY(${r}deg)`;
+      const img = el.querySelector('img[data-src]');
+      if (img && !img.src) img.src = img.dataset.src;
+    });
+    ruler();
+    const k = hover >= 0 ? hover : Math.round(pos), it = vis[k];
+    cap.textContent = it ? `${when(it)} — ${label(it)}` : '';
+  }
+  function tick(){
+    raf = 0;
+    const d = target - pos;
+    pos = Math.abs(d) < .002 ? target : pos + d * .14;
+    const v = pos - lastPos; lastPos = pos;
+    if (Math.abs(v) > .0015){ dir = v > 0 ? 1 : -1; moving = 6; } else if (moving) moving--;
+    place();
+    trav.classList.toggle('go', moving > 0);
+    trav.classList.toggle('back', dir < 0);
+    if (pos !== target || moving) raf = requestAnimationFrame(tick);
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const clampT = t => Math.max(0, Math.min(vis.length - 1, t));
+  function go(t, now){ target = clampT(t); if (now || CALM){ pos = target; } kick(); }
+
+  /* ---------- travelling: wheel, drag, keys ---------- */
+  const cap = document.getElementById('cap');
+  const det = document.getElementById('det');
+  window.addEventListener('wheel', e => {
+    if (view === 'grid' || !det.hidden || !menu.hidden || e.ctrlKey) return;
+    e.preventDefault();
+    const px = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 30 : 1);
+    const per = view === 'surf' ? 90 : Math.max(120, (vis[Math.round(pos)]?.w || 200) * .9);
+    go(target + px / per);
+  }, {passive: false});
+
+  let dragX = null, dragT = 0, dragged = false;
+  stage.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    dragX = e.clientX; dragT = target; dragged = false;
+  });
+  window.addEventListener('pointermove', e => {
+    if (dragX === null) return;
+    const dx = e.clientX - dragX;
+    if (Math.abs(dx) > 6 && !dragged){ dragged = true; stage.classList.add('drag'); try{ stage.setPointerCapture(e.pointerId); }catch(_){} }
+    if (dragged){
+      const per = view === 'surf' ? Math.max(34, W * .046) : Math.max(120, (vis[Math.round(pos)]?.w || 200) * .9);
+      go(dragT - dx / per);
+    }
+  });
+  window.addEventListener('pointerup', () => { dragX = null; stage.classList.remove('drag'); setTimeout(() => { dragged = false; }, 0); });
+  stage.addEventListener('pointercancel', () => { dragX = null; dragged = false; stage.classList.remove('drag'); });
+
+  track.addEventListener('pointerover', e => {
+    const b = e.target.closest('.card'); if (!b || e.pointerType === 'touch') return;
+    hover = vis.indexOf(ALL[+b.dataset.i]); kick();
+  });
+  track.addEventListener('pointerleave', () => { hover = -1; kick(); });
+  track.addEventListener('click', e => {
+    const b = e.target.closest('.card'); if (!b || dragged) return;
+    openDetail(vis.indexOf(ALL[+b.dataset.i]));
+  });
+  track.addEventListener('focusin', e => {
+    const b = e.target.closest('.card'); if (!b) return;
+    stage.scrollLeft = 0; stage.scrollTop = 0;
+    go(vis.indexOf(ALL[+b.dataset.i]));
+  });
+  window.addEventListener('keydown', e => {
+    if (view === 'grid' || !det.hidden || !menu.hidden) return;
+    if (e.target.closest && e.target.closest('select,input,textarea')) return;
+    const k = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, PageDown: 5, PageUp: -5}[e.key];
+    if (k){ e.preventDefault(); go(Math.round(target) + k); say(vis[clampT(Math.round(target))]); }
+    else if (e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if (e.key === 'End'){ e.preventDefault(); go(vis.length - 1); }
+    else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === stage){ e.preventDefault(); openDetail(Math.round(pos)); }
+  });
+  const statusEl = document.getElementById('status');
+  let sayT; function say(it){ clearTimeout(sayT); sayT = setTimeout(() => { statusEl.textContent = it ? `${label(it)}, ${when(it)}` : ''; }, 250); }
+
+  /* ---------- day ruler + the little traveller ---------- */
+  const rulerEl = document.getElementById('ruler'), ticks = document.getElementById('ticks'), labs = document.getElementById('labs');
+  const mark = document.getElementById('mark'), trav = document.getElementById('trav');
+  const MODES = ['walk', 'scoot', 'bike', 'skate', 'pogo', 'roll'];
+  let RW = 0, rpad = 26;
+  const rx = k => rpad + (vis.length > 1 ? k / (vis.length - 1) : .5) * (RW - rpad * 2);
+  function buildRuler(){
+    RW = rulerEl.clientWidth;
+    ticks.setAttribute('viewBox', `0 0 ${RW} 22`);
+    let svg = '', lab = '', prev = null, lastLab = -99;
+    vis.forEach((it, k) => {
+      const x = rx(k).toFixed(1), start = it.group !== prev;
+      svg += `<line x1="${x}" x2="${x}" y1="${start ? 0 : 12}" y2="22"/>`;
+      if (start && (it.group.length === 3) && x - lastLab > 40){ lab += `<span class="lab" style="left:${x}px">${it.group}</span>`; lastLab = +x; }
+      prev = it.group;
+    });
+    ticks.innerHTML = svg; labs.innerHTML = lab;
+  }
+  function ruler(){
+    const x = rx(pos);
+    mark.style.left = x + 'px'; trav.style.left = x + 'px';
+    const m = MODES[Math.min(5, Math.floor((vis.length > 1 ? pos / (vis.length - 1) : 0) * 6))];
+    trav.querySelectorAll('g.m').forEach(g => g.classList.toggle('on', g.classList.contains(m)));
+  }
+  let rdrag = false;
+  const rulerTo = e => { const r = rulerEl.getBoundingClientRect(); go(Math.round((e.clientX - r.left - rpad) / (r.width - rpad * 2) * (vis.length - 1))); };
+  rulerEl.addEventListener('pointerdown', e => { rdrag = true; rulerTo(e); try{ rulerEl.setPointerCapture(e.pointerId); }catch(_){} });
+  rulerEl.addEventListener('pointermove', e => { if (rdrag) rulerTo(e); });
+  rulerEl.addEventListener('pointerup', () => { rdrag = false; });
+
+  /* ---------- neighborhoods ---------- */
+  const hood = document.getElementById('hood'), count = document.getElementById('count');
+  (function fillHood(){
+    let h = '<option value="">All neighborhoods</option><optgroup label="On the map">';
+    Object.keys(AREAS).forEach(a => { h += `<option value="a:${esc(a)}">${esc(a)}</option>`; });
+    h += '</optgroup>';
+    const byDay = {};
+    ALL.forEach(it => { if (it.prog && it.area){ const d = it.prog.split(':')[0]; (byDay[d] = byDay[d] || new Set()).add(it.prog); } });
+    Object.keys(byDay).sort((a, b) => a.localeCompare(b, undefined, {numeric: true})).forEach(d => {
+      const [md, dn] = d.split(' ');
+      h += `<optgroup label="${DAYS[dn] || dn} ${md}">`;
+      [...byDay[d]].forEach(p => { h += `<option value="p:${esc(p)}">${esc(p.split(': ')[1])}</option>`; });
+      h += '</optgroup>';
+    });
+    hood.innerHTML = h;
+  })();
+  function matches(it, v){
+    if (!v) return true;
+    if (it.kind !== 'event' || !it.prog) return false;
+    if (v.startsWith('p:')) return it.prog === v.slice(2);
+    return AREAS[v.slice(2)].some(w => it.prog.includes(w));
+  }
+  function applyFilter(){
+    const v = hood.value;
+    vis = ALL.filter(it => matches(it, v));
+    ALL.forEach(it => it.el.classList.toggle('hide', !vis.includes(it)));
+    const n = vis.filter(it => it.kind === 'event').length;
+    count.textContent = '';
+    fitHood(); hover = -1; pos = target = 0; lastPos = 0;
+    sizes(); buildRuler(); place(); buildGrid();
+  }
+  const hoodM = document.getElementById('hoodM');
+  function fitHood(){ hoodM.style.font = getComputedStyle(hood).font; hoodM.textContent = hood.selectedOptions[0]?.textContent || ''; hood.style.width = (hoodM.offsetWidth + 28) + 'px'; }
+  hood.addEventListener('change', applyFilter);
+
+  /* ---------- views ---------- */
+  const viewBtns = [...document.querySelectorAll('.views button')];
+  function setView(v){
+    view = v;
+    document.body.classList.remove('v-surf', 'v-line', 'v-grid'); document.body.classList.add('v-' + v);
+    viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    document.getElementById('hint').textContent = v === 'surf' ? 'Scroll to surf · click a flyer' : 'Scroll along the line · click a flyer';
+    if (v !== 'grid'){ const keep = pos; sizes(); buildRuler(); pos = target = keep; place(); }
+    else window.scrollTo(0, 0);
+    navCircle && requestAnimationFrame(navCircle);
+  }
+  viewBtns.forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+
+  /* ---------- grid ---------- */
+  const gridEl = document.getElementById('grid');
+  function buildGrid(){
+    let h = '', prev = null, list = '';
+    const flush = () => { if (list) h += `<ul>${list}</ul>`; list = ''; };
+    vis.forEach((it, k) => {
+      if (it.group !== prev){
+        flush();
+        const n = vis.filter(x => x.group === it.group).length;
+        const title = it.group === 'About' ? '<b>About</b> LAD/W' : it.group === 'Before' ? '<b>Before</b> the weekend'
+          : `<b>${DAYS[it.day]}</b> ${esc(it.md)}`;
+        h += `<h2>${title}</h2>`;
+        prev = it.group;
+      }
+      const th = it.kind === 'event' && it.img
+        ? `<span class="th"><img loading="lazy" src="flyers/s/${it.img}.webp" alt="Flyer for ${esc(it.t)}" width="${Math.round(150 * it.ar)}" height="150"></span>`
+        : `<span class="th" style="width:${Math.round(150 * it.ar)}px"><span class="card ${it.kind === 'copy' ? 'copy c' + it.n : 'stand'}" style="width:100%;height:100%;--h:150px">${faceHTML(it).replace('data-src', 'src')}</span></span>`;
+      list += `<li><button type="button" data-k="${k}">${th}<span class="n" aria-hidden="true">${esc(label(it))}</span></button></li>`;
+    });
+    flush();
+    gridEl.innerHTML = h;
+  }
+  gridEl.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) openDetail(+b.dataset.k); });
+
+  /* ---------- detail: flyers lie flat on the left, details on the right ---------- */
+  const strip = document.getElementById('strip'), dLeft = document.getElementById('dLeft'), info = document.getElementById('info');
+  let cur = -1, opener = null, built = [];
+  function stripBuild(){
+    strip.innerHTML = '';
+    built = vis.map((it, k) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'fc' + (it.kind === 'copy' ? ' card copy c' + it.n : (!it.img ? ' card stand' : ''));
+      b.innerHTML = it.kind === 'event' && it.img ? `<img data-src="flyers/l/${it.img}.webp" alt="Flyer for ${esc(it.t)}">` : faceHTML(it).replace('data-src', 'src');
+      b.setAttribute('aria-label', label(it));
+      b.tabIndex = -1;
+      b.addEventListener('click', () => { if (k !== cur) show(k); });
+      strip.appendChild(b);
+      return b;
+    });
+    const u = document.createElement('div'); u.className = 'under'; u.id = 'under'; strip.appendChild(u);
+    const s = document.createElement('img'); s.className = 'sticker'; s.alt = ''; s.id = 'sticker'; s.hidden = true; strip.appendChild(s);
+  }
+  function layoutStrip(stick){
+    const LW = dLeft.clientWidth, LH = dLeft.clientHeight, it = vis[cur];
+    const bigH = Math.min(LH * (phone() ? .7 : .62), (LW * .6) / it.ar), bigW = bigH * it.ar;
+    const cx = LW / 2, cy = LH * (phone() ? .5 : .47);
+    const gap = Math.max(16, LW * .035), small = .42;
+    built.forEach((b, k) => {
+      const o = vis[k], d = k - cur;
+      let h, w, x, y;
+      if (d === 0){ h = bigH; w = bigW; x = cx - w / 2; y = cy - h / 2; }
+      else {
+        h = bigH * small; w = h * o.ar;
+        let edge = d > 0 ? cx + bigW / 2 + gap : cx - bigW / 2 - gap;
+        for (let j = 1; j < Math.abs(d); j++){ const q = vis[cur + Math.sign(d) * j]; edge += Math.sign(d) * (bigH * small * q.ar + gap); }
+        x = d > 0 ? edge : edge - w; y = cy - h / 2;
+      }
+      const near = Math.abs(d) <= 4;
+      b.style.width = w + 'px'; b.style.height = h + 'px';
+      b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      b.style.opacity = near ? 1 : 0; b.style.visibility = near ? '' : 'hidden';
+      b.style.setProperty('--h', h + 'px');
+      if (near){ const img = b.querySelector('img[data-src]'); if (img && !img.src) img.src = img.dataset.src; }
+    });
+    const u = document.getElementById('under');
+    u.style.transform = `translate(${(cx - bigW / 2).toFixed(1)}px,${(cy + bigH / 2 + 12).toFixed(1)}px)`;
+    u.style.width = Math.max(bigW, 180) + 'px';
+    u.innerHTML = `${esc(label(it))}<br><span style="color:#666">${esc(when(it))}</span>`;
+    const s = document.getElementById('sticker');
+    if (it.shape){
+      s.src = '../shapes/' + it.shape; s.hidden = false;
+      const sw = phone() ? 64 : Math.min(110, Math.max(70, bigW * .28));
+      s.style.width = sw + 'px';
+      s.style.left = (cx + bigW / 2 - sw * .62) + 'px'; s.style.top = (cy - bigH / 2 - sw * .38) + 'px';
+      if (stick){ s.style.setProperty('--r', (cur % 2 ? 10 : -12) + 'deg'); s.classList.remove('drop'); void s.offsetWidth; s.classList.add('drop'); }
+    } else s.hidden = true;
+  }
+  function infoHTML(it){
+    if (it.kind === 'copy'){
+      let h = `<div class="tags"><span class="pill">About LAD/W</span></div>`;
+      h += `<h2 id="dTitle">${esc(it.hd)}</h2><div class="desc">${it.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
+      if (it.map){
+        h += `<h3>See a neighborhood</h3><div class="areas">${Object.keys(AREAS).map(a => `<button type="button" data-area="${esc(a)}">${esc(a)}</button>`).join('')}</div>`;
+        h += `<p class="car">${esc(it.car)}</p><div class="desc"><p>${esc(it.after)}</p></div>`;
+      }
+      return h;
+    }
+    const dt = new Date(it.date + 'T12:00:00');
+    const longDate = dt.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
+    let h = `<div class="tags">${(it.types || []).map(t => `<span class="pill">${esc(t)}</span>`).join('')}<span class="mono">(${esc(it.day)}, ${esc(it.md)})</span></div>`;
+    h += `<h2 id="dTitle">${esc(it.t)}</h2><dl class="meta">`;
+    h += `<dt>When</dt><dd>${esc(longDate)} · ${esc(it.time)}</dd>`;
+    if (it.venue || it.addr){
+      const v = it.venue && it.addr && !it.addr.startsWith(it.venue) ? `${esc(it.venue)}<br>${esc(it.addr)}` : esc(it.addr || it.venue);
+      h += `<dt>Where</dt><dd>${v}</dd>`;
+    }
+    if (it.area) h += `<dt>Route</dt><dd>${esc(DAYS[it.day] || it.day)} progression: ${esc(it.area)}</dd>`;
+    const hosts = (it.hosts || []).filter(Boolean);
+    if (hosts.length) h += `<dt>Hosts</dt><dd>${hosts.map(esc).join(', ')}</dd>`;
+    h += '</dl>';
+    if (it.shape) h += `<div class="host"><img src="../shapes/${esc(it.shape)}" alt="${esc(((it.hosts || []).filter(Boolean)[0] || it.t) + ' host shape')}"></div>`;
+    if (it.desc && it.desc.length) h += `<div class="desc">${it.desc.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
+    if (it.artists && it.artists.length) h += `<h3>Featuring</h3><ul class="artists">${it.artists.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
+    if (it.note) h += `${it.artists && it.artists.length ? '' : '<h3>Notes</h3>'}<p class="note">${esc(it.note)}</p>`;
+    return h;
+  }
+  function show(k){
+    cur = Math.max(0, Math.min(vis.length - 1, k));
+    info.innerHTML = infoHTML(vis[cur]);
+    document.getElementById('dRight').scrollTop = 0; det.scrollTop = 0;
+    layoutStrip(true);
+    document.getElementById('prev').disabled = cur === 0; document.getElementById('next').disabled = cur === vis.length - 1;
+    statusEl.textContent = label(vis[cur]);
+  }
+  function openDetail(k){
+    if (k < 0) return;
+    opener = vis[k].el;
+    stripBuild(); det.hidden = false; document.body.style.overflow = 'hidden';
+    show(k);
+    det.querySelector('.right .close').focus({preventScroll: true});
+  }
+  function closeDetail(){
+    det.hidden = true; document.body.style.overflow = '';
+    if (view !== 'grid'){ go(cur, true); }
+    const back = view === 'grid' ? gridEl.querySelector(`button[data-k="${cur}"]`) : vis[cur]?.el;
+    (back || opener || stage).focus({preventScroll: true});
+  }
+  det.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) closeDetail();
+    const a = e.target.closest('[data-area]');
+    if (a){ hood.value = 'a:' + a.dataset.area; closeDetail(); applyFilter(); hood.focus({preventScroll: true, focusVisible: false}); }
+  });
+  document.getElementById('prev').addEventListener('click', () => show(cur - 1));
+  document.getElementById('next').addEventListener('click', () => show(cur + 1));
+  let wacc = 0, wt = 0;
+  dLeft.addEventListener('wheel', e => {
+    e.preventDefault();
+    wacc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const now = performance.now();
+    if (Math.abs(wacc) > 70 && now - wt > 260){ show(cur + Math.sign(wacc)); wacc = 0; wt = now; }
+    clearTimeout(dLeft._t); dLeft._t = setTimeout(() => { wacc = 0; }, 180);
+  }, {passive: false});
+  let sx = null;
+  dLeft.addEventListener('pointerdown', e => { sx = e.clientX; });
+  dLeft.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) show(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
+  det.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight'){ e.preventDefault(); show(cur + 1); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Tab'){
+      const f = [...det.querySelectorAll('.right button:not([disabled]),.right a[href],.lclose')].filter(el => el.offsetParent !== null);
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- go ---------- */
+  function relayout(){
+    if (view !== 'grid'){ sizes(); buildRuler(); place(); }
+    if (!det.hidden) layoutStrip(false);
+  }
+  window.addEventListener('resize', () => { clearTimeout(relayout._t); relayout._t = setTimeout(relayout, 80); });
+
+  /* ---------- side links: same height as on the homepage ---------- */
+  // homepage: halfway between the top line (~44px) and the top of the full-size logo (centered at 40% / 36% on phones)
+  function placeSides(){
+    const W = window.innerWidth, H = window.innerHeight;
+    const logoW = Math.min(W * 0.8, 760), logoH = logoW * 0.2006;   // logo aspect
+    const logoTop = H * (W <= 600 ? 0.36 : 0.40) - logoH / 2;
+    const y = (44 + logoTop) / 2;
+    document.getElementById('sideContact').style.top = y + 'px';
+    document.getElementById('sideIg').style.top = y + 'px';
+  }
+
+  /* ---------- ballpoint ink ---------- */
+  const CALM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  let seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  // a loose, slightly overshooting loop, like a pen circling something
+  function inkLoop(w, h, s0, o = {}){
+    seed = s0;
+    const cx = w / 2, cy = h / 2, rx = w / 2 - 3, ry = h / 2 - 3;
+    const amp = o.amp ?? 1, drift = o.drift ?? 0.9;
+    const turns = o.turns ?? 1.16, steps = 140, start = -2.5 + rnd() * .3, tilt = o.tilt ?? -0.08;
+    let d = '';
+    for (let i = 0; i <= steps; i++){
+      const t = i / steps, ang = start + t * turns * Math.PI * 2;
+      const wob = 1 + (Math.sin(t * 9 + 1.3) * 0.03 + Math.sin(t * 23) * 0.01 + (rnd() - .5) * 0.006) * amp + (t > .86 ? (t - .86) * drift : 0);
+      const x = Math.cos(ang) * rx * wob, y = Math.sin(ang) * ry * wob;
+      d += (i ? 'L' : 'M') + (cx + x * Math.cos(tilt) - y * Math.sin(tilt)).toFixed(1) + ' ' + (cy + x * Math.sin(tilt) + y * Math.cos(tilt)).toFixed(1);
+    }
+    return d;
+  }
+  function inkSvg(w, h, s0, weight, o){
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const d = inkLoop(w, h, s0, o);
+    // two passes: a main stroke and a faint second line, like a pen pressing unevenly
+    [[weight, .92], [weight * .5, .35]].forEach(([sw, op], k) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('stroke-width', sw); p.setAttribute('opacity', op);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--ink)');
+      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+      if (k) p.setAttribute('transform', 'translate(0.8 0.6)');
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  function drawIn(svg, dur, delay){
+    if (CALM) return;
+    svg.querySelectorAll('path').forEach(p => {
+      const L = p.getTotalLength();
+      p.style.transition = 'none'; p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      p.getBoundingClientRect();
+      p.style.transition = `stroke-dashoffset ${dur}s cubic-bezier(.6,.1,.3,1) ${delay}s`;
+      p.style.strokeDashoffset = 0;
+    });
+  }
+  // circle the current page in the desktop bar
+  function navCircle(){
+    document.querySelectorAll('svg.ink').forEach(n => n.remove());
+    const a = document.querySelector('header nav a[aria-current="page"]');
+    if (!a) return;
+    const r = a.getBoundingClientRect();
+    if (!r.width) return;                       // bar hidden (phones)
+    const pad = 14, w = r.width + pad * 2 + 10, h = r.height + pad * 2;
+    const svg = inkSvg(w, h, 7, 1.5); svg.classList.add('ink');
+    svg.style.position = 'absolute';
+    svg.style.left = (r.left + window.scrollX - pad - 5) + 'px';
+    svg.style.top = (r.top + window.scrollY - pad) + 'px';
+    document.body.appendChild(svg);
+    drawIn(svg, .7, .25);
+  }
+
+  /* ---------- phone menu: a hand-drawn circle with the links stacked inside ---------- */
+  const menu = document.getElementById('menu'), disc = document.getElementById('disc'), burger = document.getElementById('burger');
+  function openMenu(){
+    menu.hidden = false;
+    disc.querySelectorAll(':scope > svg, .cur').forEach(n => n.remove());
+    const D = disc.offsetWidth;                // layout size (ignores the pop-in scale)
+    const ring = inkSvg(D + 12, D + 12, 19, 2, {amp: .35, drift: .25, tilt: 0, turns: 1.08}); ring.classList.add('ring'); disc.prepend(ring);
+    // small loop around the page you're on
+    const cur = disc.querySelector('a[aria-current="page"]');
+    if (cur){
+      const ul = cur.closest('ul');
+      const x = ul.offsetLeft + cur.offsetLeft, y = ul.offsetTop + cur.offsetTop;
+      const w = cur.offsetWidth + 22, h = cur.offsetHeight + 14;
+      const s2 = inkSvg(w, h, 7, 1.4); s2.classList.add('cur');
+      Object.assign(s2.style, {position:'absolute', left:(x - 11) + 'px', top:(y - 7) + 'px', pointerEvents:'none', overflow:'visible'});
+      disc.appendChild(s2);
+      drawIn(s2, .45, .55);
+    }
+    requestAnimationFrame(() => menu.classList.add('on'));
+    drawIn(ring, .75, .05);
+    burger.setAttribute('aria-expanded', 'true');
+    disc.querySelector('a').focus({preventScroll: true});
+  }
+  function closeMenu(){
+    menu.classList.remove('on');
+    burger.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { menu.hidden = true; }, CALM ? 0 : 250);
+    burger.focus({preventScroll: true});
+  }
+  burger.addEventListener('click', openMenu);
+  document.getElementById('menuClose').addEventListener('click', closeMenu);
+  menu.addEventListener('click', e => { if (e.target === menu) closeMenu(); });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if (!det.hidden){ closeDetail(); return; }
+      if (!menu.hidden) closeMenu();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const box = !menu.hidden ? menu : null;
+    if (!box) return;
+    const f = [...box.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+
+  function layout(){ placeSides(); navCircle(); }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 100); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { layout(); fitHood(); });
+  window.addEventListener('load', layout);
+
+
+  setView('surf'); applyFilter();
+})();
+</script>
+</body>
+</html>
