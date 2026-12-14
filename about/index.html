@@ -193,7 +193,7 @@
   .det .fc.c1{background:#D97B5A}.det .fc.c2{background:#F1E76E}.det .fc.c3{background:#A8DDEE}.det .fc.c4{background:#F6C9A8}.det .fc.c5{background:#E2C29B}.det .fc.stand{background:#FAF0E2}
   .det .fc img{display:block;width:100%;height:100%;object-fit:cover}
   .det .fc:focus-visible{outline:3px solid #000;outline-offset:4px}
-  .det .under{position:absolute;left:0;top:0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;line-height:1.35;transition:opacity .3s}
+  .det .under{position:absolute;left:0;top:0;font-size:12px;background:#fff;letter-spacing:.08em;text-transform:uppercase;line-height:1.35;transition:opacity .3s}
   .det .sticker{position:absolute;width:96px;height:auto;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12));z-index:3}
   .det .sticker.drop{animation:stick .55s cubic-bezier(.2,1.5,.45,1) both}
   @keyframes stick{0%{transform:translateY(-60px) rotate(-30deg) scale(1.4);opacity:0}100%{transform:rotate(var(--r,-12deg));opacity:1}}
@@ -211,7 +211,7 @@
   .info{max-width:620px;margin:9vh auto 0}
   .info .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px}
   .pill{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:#FAF0E2;padding:6px 9px}
-  .info h2{font-family:"Biro Script","Bradley Hand",cursive;font-weight:400;font-size:clamp(40px,4.4vw,68px);line-height:.98;color:var(--ink);
+  .info h2{font-family:"Biro Script","Bradley Hand",cursive;font-weight:400;font-size:clamp(30px,3.3vw,50px);line-height:1.02;color:var(--ink);
     transform:rotate(-1.5deg);transform-origin:left;margin:0 0 26px;overflow-wrap:anywhere}
   .info .meta{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px;line-height:1.35;margin-bottom:26px;align-items:start}
   .info .meta dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding-top:3px;color:#444}
@@ -251,7 +251,9 @@
     .stage{margin:0 -50px}
     .cap{right:50px;max-width:66%}
     .hint{display:none}
-    .det{grid-template-columns:minmax(0,1fr);grid-template-rows:46vh auto;overflow:auto}
+    .det{grid-template-columns:minmax(0,1fr);grid-template-rows:56vh auto;overflow:auto}
+    .info h2{font-size:30px}
+    .det .under{font-size:12.5px;line-height:1.4}
     .det .left{border-right:0;border-bottom:1px solid #e6e6e6}
     .det .right{overflow:visible;padding:20px 24px 60px}
     .det .lclose{display:none}
@@ -282,7 +284,7 @@
         <li><a class="sun-link" href="../" aria-label="Home: play with the shapes"><img class="sun" src="../shapes/s056.webp" alt=""></a></li>
         <li><a href="../about/" aria-current="page">About</a></li>
         <li><a href="../partners/">Partners</a></li>
-        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+        <li><a href="../events/">Events</a></li>
       </ul>
     </nav>
     <a class="logo" href="../"><img src="../logo.png" alt="Los Angeles Design Week/End — home"></a>
@@ -311,7 +313,7 @@
       <ul>
         <li><a href="../about/" aria-current="page">About</a></li>
         <li><a href="../partners/">Partners</a></li>
-        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+        <li><a href="../events/">Events</a></li>
         <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
         <li><a href="../press/">Press</a></li>
         <li><a href="../jobs/">Jobs</a></li>
@@ -708,8 +710,22 @@
   }
   function layoutStrip(stick){
     const LW = dLeft.clientWidth, LH = dLeft.clientHeight, it = vis[cur];
-    const bigH = Math.min(LH * (phone() ? .7 : .62), (LW * .6) / it.ar), bigW = bigH * it.ar;
-    const cx = LW / 2, cy = LH * (phone() ? .5 : .47);
+    /* size the flyer so the caption underneath always fits, fully legible */
+    const u = document.getElementById('under');
+    const pad = phone() ? 14 : 28, capGap = 12;
+    u.innerHTML = `${esc(label(it))}<br><span style="color:#666">${esc(when(it))}</span>`;
+    let bigH = Math.min(LH * (phone() ? .72 : .62), (LW * .6) / it.ar), bigW = bigH * it.ar, uw = 0, uh = 0;
+    for (let pass = 0; pass < 3; pass++){
+      uw = Math.min(LW - pad * 2, Math.max(bigW, phone() ? LW * .7 : 220));
+      u.style.width = uw + 'px';
+      uh = u.offsetHeight;
+      const room = LH - pad * 2 - capGap - uh;
+      if (bigH <= room) break;
+      bigH = Math.max(60, room); bigW = bigH * it.ar;
+    }
+    const cx = LW / 2;
+    const top = Math.max(pad, (LH - (bigH + capGap + uh)) / 2);
+    const cy = top + bigH / 2;
     const gap = Math.max(16, LW * .035), small = .42;
     built.forEach((b, k) => {
       const o = vis[k], d = k - cur;
@@ -728,10 +744,8 @@
       b.style.setProperty('--h', h + 'px');
       if (near){ const img = b.querySelector('img[data-src]'); if (img && !img.src) img.src = img.dataset.src; }
     });
-    const u = document.getElementById('under');
-    u.style.transform = `translate(${(cx - bigW / 2).toFixed(1)}px,${(cy + bigH / 2 + 12).toFixed(1)}px)`;
-    u.style.width = Math.max(bigW, 180) + 'px';
-    u.innerHTML = `${esc(label(it))}<br><span style="color:#666">${esc(when(it))}</span>`;
+    const ux = Math.min(Math.max(pad, cx - bigW / 2), LW - pad - uw);
+    u.style.transform = `translate(${ux.toFixed(1)}px,${(cy + bigH / 2 + capGap).toFixed(1)}px)`;
     const s = document.getElementById('sticker');
     if (it.shape){
       s.src = '../shapes/' + it.shape; s.hidden = false;

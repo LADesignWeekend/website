@@ -24,10 +24,10 @@
   .ui.r{right:20px;display:flex;gap:18px}
   .ui button{all:unset;cursor:pointer;color:#000;padding:6px 0}
   .ui button:hover{text-decoration:underline;text-underline-offset:3px}
-  .ui a.priv{position:relative;color:#000;text-decoration:none;padding:6px 0}
-  .ui a.priv::after{content:"";position:absolute;inset:-10px -8px}
-  .ui a.priv:hover{text-decoration:underline;text-underline-offset:3px}
-  .ui a.priv:focus-visible{outline:3px solid #000;outline-offset:3px}
+  a.priv{position:absolute;right:20px;bottom:14px;z-index:2;font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.85);color:#000;text-decoration:none;padding:6px 0}
+  a.priv::after{content:"";position:absolute;inset:-10px -8px}
+  a.priv:hover{text-decoration:underline;text-underline-offset:3px}
+  a.priv:focus-visible{outline:3px solid #000;outline-offset:3px}
   #name{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-size:11px;letter-spacing:.08em;
     text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .25s;z-index:2;padding:6px 0;pointer-events:none}
   #name.on{opacity:1}
@@ -97,7 +97,7 @@
         <li><a href="partners/">Partners</a></li>
         <li><a href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener">Zine<span class="sr"> (PDF, opens in a new tab)</span></a></li>
         <li><a href="jobs/">Jobs</a></li>
-        <li><a href="https://events.ladesignweekend.com">Events</a></li>
+        <li><a href="events/">Events</a></li>
         <li><a href="press/">Press</a></li>
         <li><a href="mailto:howdy@ladesignweekend.com">Contact: howdy@ladesignweekend.com</a></li>
         <li><a href="https://www.instagram.com/ladesignweekend">Instagram: @ladesignweekend</a></li>
@@ -238,8 +238,9 @@
     <a id="nav-partners" href="partners/" target="_blank" rel="noopener" tabindex="-1">Partners</a>
     <a id="nav-zine" href="https://static1.squarespace.com/static/65dd20ea689279472f2f915c/t/6b1f862efaecd61a84fc07b5/1797228078223/LADW3+Digital+Zine.pdf" target="_blank" rel="noopener" tabindex="-1">Zine</a>
     <a id="nav-jobs" href="jobs/" target="_blank" rel="noopener" tabindex="-1">Jobs</a>
-    <a id="nav-events" href="https://events.ladesignweekend.com" target="_blank" rel="noopener" tabindex="-1">Events</a>
+    <a id="nav-events" href="events/" target="_blank" rel="noopener" tabindex="-1">Events</a>
   </nav>
+  <a class="priv" href="terms-privacy/">Privacy</a>
   <a class="side l" id="sideContact" href="mailto:howdy@ladesignweekend.com">Contact</a>
   <a class="side r" id="sideIg" href="https://www.instagram.com/ladesignweekend" target="_blank" rel="noopener">Instagram</a>
   <div class="ui l">Play! Drag, stack, fling!</div>
@@ -252,7 +253,7 @@
     <div class="hint" id="snapHint">Long-press or right-click the photo to save it.</div>
   </div>
   <div id="zoom"><img id="zoomImg" alt="Your tower, full size"><p>Long-press or right-click to save · tap to close</p></div>
-  <div class="ui r"><a class="priv" href="terms-privacy/">Privacy</a><button id="shuffle">Shuffle</button><button id="tidy">Shake it up</button></div>
+  <div class="ui r"><button id="shuffle">Shuffle</button><button id="tidy">Shake it up</button></div>
 </div>
 <script>
 (async function(){
