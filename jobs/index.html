@@ -297,13 +297,14 @@
 (function(){
   /* ---------- listings ----------
      kind: 'hiring' or 'forhire' · name: company or person · role: optional line under the name
-     text: description · contact: email or link · subject: optional email subject · boxed: true for a boxed ad */
+     text: description · contact: email or link · subject: optional email subject · site: optional website · boxed: true for a boxed ad */
   const ADS = [
     {kind:'hiring', name:'Angel City Lumber', role:'Project Manager', text:'The bridge between ACL’s clients and its production team, guiding communication, design iteration, technical decisions and project execution. You’ll manage Custom and LifeCycle Projects from estimate approval to completion, keeping deliverables, timelines, budgets and client expectations on track. To apply, email your resume with the role as the subject line.', contact:'jobs@angelcitylumber.com', subject:'Project Manager', boxed:true},
     {kind:'hiring', name:'Angel City Lumber', role:'Recovery Specialist', text:'Responsible for the safe, efficient and mindful recovery and transportation of fallen and removed trees throughout Los Angeles County and its surrounding forest lands, preserving the identity, origin and integrity of each tree on its way to ACL’s facilities. To apply, email your resume with the role as the subject line.', contact:'jobs@angelcitylumber.com', subject:'Recovery Specialist'},
     {kind:'hiring', name:'Angel City Lumber', role:'Sourcing Coordinator', text:'Cultivate sourcing relationships, procure the right raw materials and coordinate log recovery across Los Angeles County and its surrounding forest lands, so ACL has a consistent, reliable and cost-effective supply for its project-specific and inventory-based work. To apply, email your resume with the role as the subject line.', contact:'jobs@angelcitylumber.com', subject:'Sourcing Coordinator'},
     {kind:'hiring', name:'Angel City Lumber', role:'Raw Materials Coordinator', text:'Receive, preserve, document, organize, allocate and stage all raw log materials at Angel City Lumber, making sure everything is properly preserved, accurately inventoried and ready to support project-specific and inventory-based manufacturing. To apply, email your resume with the role as the subject line.', contact:'jobs@angelcitylumber.com', subject:'Raw Materials Coordinator', boxed:true},
-    {kind:'hiring', name:'Angel City Lumber', role:'Production Line Operator', text:'Safely, efficiently and mindfully process Los Angeles County urban and forest wood species into lumber products to ACL’s quality standards, keeping materials flowing while maximizing yield and minimizing waste. To apply, email your resume with the role as the subject line.', contact:'jobs@angelcitylumber.com', subject:'Production Line Operator'}
+    {kind:'hiring', name:'Angel City Lumber', role:'Production Line Operator', text:'Safely, efficiently and mindfully process Los Angeles County urban and forest wood species into lumber products to ACL’s quality standards, keeping materials flowing while maximizing yield and minimizing waste. To apply, email your resume with the role as the subject line.', contact:'jobs@angelcitylumber.com', subject:'Production Line Operator'},
+    {kind:'forhire', name:'Jen Steinbeck', role:'Art Accountant', text:'Accounting, bookkeeping and notary services for art, design and other creative industries.', contact:'jenLsteinbeck@gmail.com', site:'https://jensteinbeck.biz', boxed:true}
   ];
   const LABEL = {hiring:'Hiring', forhire:'For hire'};
 
@@ -328,7 +329,7 @@
         ${a.role ? `<div class="role">${a.role}</div>` : ''}
         <p>${a.text}</p>
         <div class="foot">
-          <div class="contact">Contact: ${href ? `<a href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${a.contact}${ext ? '<span class="sr"> (opens in a new tab)</span>' : ''}</a>` : a.contact}</div>
+          <div class="contact">Contact: ${href ? `<a href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${a.contact}${ext ? '<span class="sr"> (opens in a new tab)</span>' : ''}</a>` : a.contact}${a.site ? `<br>Web: <a href="${a.site}" target="_blank" rel="noopener">${a.site.replace(/^https?:\/\/(www\.)?/, '')}<span class="sr"> (opens in a new tab)</span></a>` : ''}</div>
           <button class="circle-it" type="button" aria-pressed="false">Circle it<span class="sr">: ${LABEL[a.kind]}, ${a.name}</span></button>
         </div>`;
       const btn = li.querySelector('.circle-it');
@@ -431,7 +432,7 @@
       if (y + need > H - 60){ footer(); doc.addPage(); y = M; header(); }
       // tag
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setCharSpace(1.1);
-      const tag = LABEL[a.kind].toUpperCase(), tw = doc.getTextWidth(tag) + 12;
+      const tag = LABEL[a.kind].toUpperCase(), tw = doc.getTextWidth(tag) + 1.1 * (tag.length - 1) + 12;
       if (a.kind === 'hiring'){ doc.setFillColor(236, 90, 46); doc.rect(M, y, tw, 15, 'F'); }
       else { doc.setDrawColor(236, 90, 46); doc.setLineWidth(1.5); doc.rect(M, y, tw, 15, 'S'); doc.setDrawColor(0); }
       doc.text(tag, M + 6, y + 10.5); doc.setCharSpace(0);
@@ -447,6 +448,13 @@
       if (href){ doc.setTextColor(190, 60, 20); doc.textWithLink(plain(a.contact), cx, y + 8, {url: href}); doc.setTextColor(0); }
       else doc.text(plain(a.contact), cx, y + 8);
       y += 20;
+      if (a.site){
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('WEB:', M, y + 2);
+        const wx = M + doc.getTextWidth('CONTACT:') + 6;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(190, 60, 20);
+        doc.textWithLink(a.site.replace(/^https?:\/\/(www\.)?/, ''), wx, y + 2, {url: a.site}); doc.setTextColor(0);
+        y += 16;
+      }
       if (a.subject && href && href.startsWith('mailto:')){
         doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('SUBJECT LINE:', M, y + 2);
         const sx = M + doc.getTextWidth('SUBJECT LINE:') + 6;
