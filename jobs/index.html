@@ -101,6 +101,10 @@
   .place{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#000;
     text-decoration:none;border:1.5px solid #000;padding:11px 14px;min-height:40px;display:inline-flex;align-items:center}
   .place:hover{background:#000;color:#fff}
+  .tool-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .place.save{background:#000;color:#fff;cursor:pointer;font-family:var(--display)}
+  .place.save:hover{background:#EC5A2E;color:#000;border-color:#000}
+  .place.save[hidden]{display:none}
 
   /* the classifieds: narrow newspaper columns with hairline rules */
   .ads{columns:3 260px;column-gap:34px;column-rule:1px solid #000;list-style:none}
@@ -172,6 +176,8 @@
     .head .kicker{font-size:21px}
     .strip{font-size:9.5px;letter-spacing:.06em;gap:6px 12px}
     .tools{flex-direction:column;align-items:stretch}
+    .tool-btns{flex-direction:column}
+    .tool-btns .place{justify-content:center}
     .filters{justify-content:space-between;gap:6px}
     .place{justify-content:center}
     .ads{columns:1}
@@ -258,7 +264,10 @@
         <button type="button" data-f="hiring" aria-pressed="false">Hiring</button>
         <button type="button" data-f="forhire" aria-pressed="false">For hire</button>
       </div>
-      <a class="place" href="mailto:howdy@ladesignweekend.com?subject=Jobs%20listing&amp;body=Hiring%20or%20for%20hire%3A%0AName%20(company%20or%20person)%3A%0ADescription%3A%0AWho%20to%20contact%3A">Place a listing<span class="sr">: email howdy@ladesignweekend.com</span></a>
+      <div class="tool-btns">
+        <button class="place save" id="savePdf" type="button" hidden>Save job details PDF (<span id="saveN">0</span>)</button>
+        <a class="place" href="mailto:howdy@ladesignweekend.com?subject=Jobs%20listing&amp;body=Hiring%20or%20for%20hire%3A%0AName%20(company%20or%20person)%3A%0ADescription%3A%0AWho%20to%20contact%3A">Place a listing<span class="sr">: email howdy@ladesignweekend.com</span></a>
+      </div>
     </div>
 
     <h2 class="sr" id="adsHeading">Listings</h2>
@@ -370,9 +379,88 @@
     const k = +li.dataset.k;
     if (circled.has(k)){ circled.delete(k); btn.setAttribute('aria-pressed', 'false'); btn.firstChild.textContent = 'Circle it'; }
     else { circled.set(k, 3 + Math.floor(Math.random() * 40)); btn.setAttribute('aria-pressed', 'true'); btn.firstChild.textContent = 'Circled'; }
+    updateSave();          // the button can push the listings down, so show it before drawing
     drawCircles(k);
   }
   window.addEventListener('resize', () => drawCircles(-1));
+
+  /* save the circled listings as a PDF, made right in the browser */
+  const saveBtn = document.getElementById('savePdf'), saveN = document.getElementById('saveN');
+  function updateSave(){ saveN.textContent = circled.size; saveBtn.hidden = circled.size === 0; }
+  function loadJsPDF(){
+    if (window.jspdf) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  // the built-in PDF fonts only know plain punctuation
+  const plain = t => String(t).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2013/g, '-').replace(/\u2014/g, ' - ');
+  async function savePdf(){
+    const picks = [...circled.keys()].sort((a, b) => a - b).map(k => ADS[k]);
+    if (!picks.length) return;
+    const label = saveBtn.firstChild.textContent;
+    saveBtn.firstChild.textContent = 'Making PDF… (';
+    try { await loadJsPDF(); }
+    catch (e){ saveBtn.firstChild.textContent = label; say('Sorry, the PDF could not be made. Check your connection and try again.'); return; }
+    const doc = new window.jspdf.jsPDF({unit: 'pt', format: 'letter'});
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 56, TW = W - M * 2;
+    const today = new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
+    let y = M;
+    function header(){
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(0);
+      doc.text('LOS ANGELES DESIGN WEEK/END', M, y + 14);
+      doc.setFontSize(9); doc.setCharSpace(1.2);
+      doc.text('JOB LISTING GUIDE  ·  LAD/W CLASSIFIEDS', M, y + 34);
+      doc.setFont('helvetica', 'normal'); doc.text(today.toUpperCase(), W - M, y + 34, {align: 'right'});
+      doc.setCharSpace(0);
+      doc.setLineWidth(1.5); doc.line(M, y + 44, W - M, y + 44); doc.setLineWidth(.5); doc.line(M, y + 47, W - M, y + 47);
+      y += 72;
+    }
+    function footer(){
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(90);
+      doc.textWithLink('ladesignweekend.com/jobs', M, H - 30, {url: 'https://www.ladesignweekend.com/jobs/'});
+      doc.text('Page ' + doc.getNumberOfPages(), W - M, H - 30, {align: 'right'}); doc.setTextColor(0);
+    }
+    header();
+    picks.forEach((a, i) => {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+      const body = doc.splitTextToSize(plain(a.text), TW);
+      const need = 22 + 24 + (a.role ? 16 : 0) + body.length * 14.5 + 46;
+      if (y + need > H - 60){ footer(); doc.addPage(); y = M; header(); }
+      // tag
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setCharSpace(1.1);
+      const tag = LABEL[a.kind].toUpperCase(), tw = doc.getTextWidth(tag) + 12;
+      if (a.kind === 'hiring'){ doc.setFillColor(236, 90, 46); doc.rect(M, y, tw, 15, 'F'); }
+      else { doc.setDrawColor(236, 90, 46); doc.setLineWidth(1.5); doc.rect(M, y, tw, 15, 'S'); doc.setDrawColor(0); }
+      doc.text(tag, M + 6, y + 10.5); doc.setCharSpace(0);
+      y += 22;
+      doc.setFontSize(16); doc.text(plain(a.name).toUpperCase(), M, y + 13); y += 24;
+      if (a.role){ doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setCharSpace(1); doc.text(plain(a.role).toUpperCase(), M, y + 7); doc.setCharSpace(0); y += 16; }
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+      doc.text(body, M, y + 9, {lineHeightFactor: 1.38}); y += body.length * 14.5 + 6;
+      const href = contactHref(a.contact, a.subject);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('CONTACT:', M, y + 8);
+      const cx = M + doc.getTextWidth('CONTACT:') + 6;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+      if (href){ doc.setTextColor(190, 60, 20); doc.textWithLink(plain(a.contact), cx, y + 8, {url: href}); doc.setTextColor(0); }
+      else doc.text(plain(a.contact), cx, y + 8);
+      y += 20;
+      if (a.subject && href && href.startsWith('mailto:')){
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('SUBJECT LINE:', M, y + 2);
+        const sx = M + doc.getTextWidth('SUBJECT LINE:') + 6;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.text(plain(a.subject), sx, y + 2);
+        y += 16;
+      }
+      if (i < picks.length - 1){ doc.setLineWidth(.5); doc.line(M, y, W - M, y); y += 18; }
+    });
+    footer();
+    doc.save('LADW-Job-Listing-Guide.pdf');
+    saveBtn.firstChild.textContent = label;
+    say(`Saved your Job Listing Guide with ${picks.length} ${picks.length === 1 ? 'listing' : 'listings'}`);
+  }
+  saveBtn.addEventListener('click', savePdf);
   function say(msg){ const st = document.getElementById('status'); st.textContent = ''; setTimeout(() => { st.textContent = msg; }, 30); }
   render();
 
